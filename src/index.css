@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+@theme {
+  /* Color System: Cinematic Athletic Luxury */
+  --color-obsidian: #090b0e;
+  --color-surface: #0f141b;
+  --color-surface-elevated: #141b24;
+  --color-midnight: #18232e;
+  --color-cobalt: #345ddf;
+  --color-cobalt-bright: #4f77f5;
+  --color-titanium: #929ba5;
+  --color-bone: #eeece6;
+  --color-hairline: rgba(238, 236, 230, 0.12);
+  --color-hairline-strong: rgba(238, 236, 230, 0.22);
+
+  /* Typography — independent premium EN & AR pairing */
+  --font-display: "Archivo", "Alexandria", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic-display: "Alexandria", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Alexandria", ui-sans-serif, system-ui, sans-serif;
+
+  /* Easing */
+  --ease-cinematic: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+:root {
+  color-scheme: dark;
+  --bg-page: #090b0e;
+  --bg-surface: #0f141b;
+  --bg-midnight: #18232e;
+  --text-primary: #eeece6;
+  --text-muted: #929ba5;
+  --accent-cobalt: #345ddf;
+  --border-subtle: rgba(238, 236, 230, 0.1);
+  --border-strong: rgba(238, 236, 230, 0.2);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  overflow-x: clip;
+  min-height: 100svh;
+}
+
+/* Arabic typography tuning — independent family, zero Latin letter-spacing */
+html[lang="ar"] body {
+  font-family: var(--font-arabic);
+}
+
+html[lang="ar"] .font-display,
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] h3,
+html[lang="ar"] h4 {
+  font-family: var(--font-arabic-display);
+  letter-spacing: 0 !important;
+}
+
+html[lang="ar"] .tracking-eyebrow {
+  letter-spacing: 0.02em !important;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid #4f77f5;
+  outline-offset: 3px;
+}
+
+/* Subtle architectural grain (very restrained, pure CSS SVG noise) */
+.film-grain {
+  background-image: radial-gradient(rgba(238, 236, 230, 0.035) 1px, transparent 0);
+  background-size: 28px 28px;
+}
+
+/* Clean custom range slider styling for Before/After comparison */
+input[type="range"].comparison-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+}
+
+input[type="range"].comparison-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 44px;
+  height: 100%;
+  background: transparent;
+  border: none;
+}
+
+input[type="range"].comparison-range::-moz-range-thumb {
+  width: 44px;
+  height: 100%;
+  background: transparent;
+  border: none;
+}
+
+/* Masked portrait blending into obsidian background */
+.portrait-vignette-desktop {
+  mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 80%, transparent 100%);
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Skip to content link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  inset-inline-start: 16px;
+  z-index: 100;
+  padding: 12px 20px;
+  background: #345ddf;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: top 150ms ease;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
