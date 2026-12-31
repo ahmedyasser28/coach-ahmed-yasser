@@ -3,3 +3,7 @@ dist
 .DS_Store
 *.log
 .vite
+assets/training-videos/
+*.MOV
+*.mov
+tsconfig.tsbuildinfo

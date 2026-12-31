@@ -1,4 +1,4 @@
-import { ArrowUpLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { buildWhatsAppUrl, type Locale } from '@/config/site';
 import type { SiteContent } from '@/content/translations';
 
@@ -8,97 +8,107 @@ interface AboutCoachProps {
 }
 
 /**
- * Deep Midnight Chapter (#101722):
- * Asymmetric editorial portrait composition with Ahmed's authentic gym portraits.
+ * Chapter 05 — Meet Coach Ahmed (Warm Editorial Stone Surface)
+ * Features the alternate professionally produced editorial campaign portrait (IMG_3972)
+ * paired with the supporting studio portrait (IMG_7156), monumental "04" numeral, and factual story.
  */
 export function AboutCoach({ locale, content }: AboutCoachProps) {
-  const isRtl = locale === 'ar';
-  const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
-  const whatsappUrl = buildWhatsAppUrl(locale);
+  const isAr = locale === 'ar';
 
   return (
     <section
       id="about"
-      className="relative bg-[#101722] text-[#F2EFE9] py-24 sm:py-36"
+      className="relative bg-[#E6E2D9] text-[#0C0F14] py-20 sm:py-28 lg:py-32"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
-        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-16">
-          {/* Authentic Layered Photography */}
-          <div className="relative lg:col-span-6 reveal-up">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
+          {/* Left Photographic Editorial Composition (Never Mirrored in RTL) */}
+          <div className="lg:col-span-6" dir="ltr">
             <div className="relative">
-              <div className="overflow-hidden bg-[#090B0E] w-[86%]">
-                <img
-                  src="/images/coach/about-portrait.webp"
-                  alt={content.primaryPhotoAlt}
-                  width={1150}
-                  height={1388}
-                  loading="lazy"
-                  className="aspect-[4/5] w-full object-cover object-top"
-                />
+              <div className="overflow-hidden rounded-2xl border border-[#0C0F14]/15 bg-[#090B0E] shadow-[0_28px_70px_rgba(9,11,14,0.2)]">
+                <picture>
+                  <source
+                    media="(min-width: 768px)"
+                    srcSet="/generated/photos/about-editorial-desktop.webp"
+                    type="image/webp"
+                  />
+                  <img
+                    src="/generated/photos/about-editorial-mobile.webp"
+                    alt={content.primaryPhotoAlt}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[4/4.2] w-full object-cover object-[50%_18%]"
+                  />
+                </picture>
               </div>
 
-              <div
-                className={`absolute -bottom-8 w-[42%] overflow-hidden border border-white/15 bg-[#090B0E] shadow-2xl ${
-                  isRtl ? 'left-0' : 'right-0'
-                }`}
-              >
+              {/* Secondary Supporting Studio Portrait Inset */}
+              <div className="hidden sm:block absolute -bottom-8 -right-6 w-40 md:w-48 overflow-hidden rounded-xl border-4 border-[#E6E2D9] bg-[#090B0E] shadow-[0_18px_40px_rgba(9,11,14,0.28)]">
                 <img
-                  src="/images/coach/about-back-bw.webp"
+                  src="/generated/photos/coaching-portrait-desktop.webp"
                   alt={content.secondaryPhotoAlt}
-                  width={1100}
-                  height={1061}
                   loading="lazy"
-                  className="aspect-[4/5] w-full object-cover object-center grayscale contrast-110"
+                  decoding="async"
+                  className="aspect-[3/4] w-full object-cover object-top"
                 />
               </div>
             </div>
           </div>
 
-          {/* Editorial Narrative */}
-          <div className="lg:col-span-6 pt-8 lg:pt-0 reveal-up">
-            <div className="mb-5 flex items-center gap-4">
-              <span className="h-[2px] w-10 bg-[#345DDF]" aria-hidden="true" />
-              <p className="tracking-eyebrow text-xs font-semibold tracking-[0.24em] text-[#9CA5B0] uppercase">
+          {/* Right Editorial Narrative */}
+          <div className="lg:col-span-6 lg:ps-6">
+            <div className="flex items-center gap-3">
+              <span className="h-px w-8 bg-[#345DDF]" />
+              <p className="text-[11px] font-bold uppercase tracking-editorial text-[#345DDF]">
                 {content.eyebrow}
               </p>
             </div>
 
-            <h2 className="font-display text-[clamp(2.2rem,4.6vw,3.9rem)] font-extrabold leading-[1.04] text-[#F2EFE9]">
+            <h2
+              className={`mt-4 font-display font-extrabold text-[#0C0F14] ${
+                isAr
+                  ? 'text-3xl sm:text-5xl'
+                  : 'text-3xl sm:text-5xl leading-[1.0] tracking-[-0.03em]'
+              }`}
+            >
               {content.headline}
             </h2>
 
-            <p className="mt-6 text-lg font-medium leading-relaxed text-[#F2EFE9]/92">
+            <p className="mt-6 text-lg sm:text-xl font-semibold leading-snug text-[#0C0F14]">
               {content.lead}
             </p>
 
-            <div className="mt-5 space-y-4 text-base leading-relaxed text-[#9CA5B0]">
+            <div className="mt-5 space-y-4 text-[15px] sm:text-base leading-relaxed text-[#0C0F14]/76">
               {content.paragraphs.map((p) => (
                 <p key={p}>{p}</p>
               ))}
             </div>
 
-            <div className="mt-10 grid grid-cols-3 gap-6 border-y border-white/12 py-6">
+            {/* Clean Architectural Fact Strip */}
+            <div className="mt-8 grid grid-cols-3 gap-4 border-y border-[#0C0F14]/15 py-6">
               {content.facts.map((fact) => (
-                <div key={fact.label}>
-                  <p className="tabular-num font-display text-2xl font-extrabold text-[#F2EFE9] sm:text-3xl">
+                <div key={fact.label} className="min-w-0">
+                  <p className="font-display text-lg sm:text-xl xl:text-2xl font-extrabold text-[#0C0F14] truncate">
                     {fact.value}
                   </p>
-                  <p className="mt-1 text-xs leading-snug text-[#9CA5B0]">
+                  <p className="mt-1 text-xs sm:text-[13px] font-medium text-[#0C0F14]/65">
                     {fact.label}
                   </p>
                 </div>
               ))}
             </div>
 
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-9 inline-flex h-14 items-center gap-3 bg-[#F2EFE9] px-8 text-sm font-bold text-[#090B0E] transition-colors hover:bg-[#345DDF] hover:text-white"
-            >
-              <span>{content.cta}</span>
-              <ArrowIcon className="h-4 w-4" />
-            </a>
+            <div className="mt-8">
+              <a
+                href={buildWhatsAppUrl(locale)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-flagship h-13 rounded-full bg-[#0C0F14] px-7 text-sm font-bold text-[#EEECE6] hover:bg-[#345DDF] hover:text-white"
+              >
+                <span>{content.cta}</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
           </div>
         </div>
       </div>

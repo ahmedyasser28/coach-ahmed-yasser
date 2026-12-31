@@ -1,192 +1,139 @@
 import { useEffect, useState } from 'react';
-import { Menu, Volume2, VolumeX, X, ArrowUpRight, ArrowUpLeft } from 'lucide-react';
+import { Menu, Volume2, VolumeX, X, ArrowUpRight } from 'lucide-react';
 import { AyLogo } from '@/components/brand/AyLogo';
 import { buildWhatsAppUrl, type Locale } from '@/config/site';
 import type { SiteContent } from '@/content/translations';
+import { audioEngine } from '@/lib/audio';
 
 interface NavbarProps {
   locale: Locale;
   content: SiteContent['nav'];
   onToggleLocale: () => void;
-  audioOn: boolean;
-  onToggleAudio: () => void;
 }
 
-export function Navbar({
-  locale,
-  content,
-  onToggleLocale,
-  audioOn,
-  onToggleAudio,
-}: NavbarProps) {
+export function Navbar({ locale, content, onToggleLocale }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const isRtl = locale === 'ar';
-  const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
+  const [audioOn, setAudioOn] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 36);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => {
-    if (!mobileOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [mobileOpen]);
+  const handleToggleAudio = async () => {
+    const active = await audioEngine.toggle();
+    setAudioOn(active);
+  };
 
-  const navItems = [
+  const links = [
     { href: '#coaching', label: content.coaching },
     { href: '#transformations', label: content.transformations },
     { href: '#about', label: content.about },
     { href: '#faq', label: content.faq },
   ];
 
-  const whatsappUrl = buildWhatsAppUrl(locale);
-
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled || mobileOpen
-          ? 'bg-[#090B0E]/94 backdrop-blur-md border-b border-white/10'
-          : 'bg-gradient-to-b from-[#090B0E]/80 via-[#090B0E]/30 to-transparent border-b border-transparent'
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
+        scrolled
+          ? 'bg-[#090B0E]/88 backdrop-blur-xl border-b border-white/10 py-3'
+          : 'bg-gradient-to-b from-[#090B0E]/80 to-transparent py-5'
       }`}
     >
-      <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-14">
+      <div className="mx-auto flex max-w-[1400px] items-center justify-between px-5 sm:px-8 lg:px-12">
         <a
           href="#top"
-          className="inline-flex items-center shrink-0"
-          aria-label={locale === 'ar' ? 'كوتش أحمد ياسر - الرئيسية' : 'Coach Ahmed Yasser - Home'}
+          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B82FF] rounded-sm"
+          aria-label="Coach Ahmed Yasser Home"
         >
           <AyLogo size="sm" />
         </a>
 
-        {/* Desktop navigation — fixed chrome height, no wrapping */}
         <nav
-          aria-label={locale === 'ar' ? 'التنقل الرئيسي' : 'Primary navigation'}
-          className="hidden lg:flex items-center gap-9"
+          aria-label="Primary"
+          className="hidden lg:flex items-center gap-9 text-[13px] font-medium text-[#EEECE6]/78"
         >
-          {navItems.map((item) => (
+          {links.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="text-[13px] font-medium text-[#EEECE6]/80 hover:text-white transition-colors whitespace-nowrap"
+              className="relative py-1 transition-colors hover:text-[#EEECE6] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-[#5B82FF] after:transition-transform after:duration-300 hover:after:scale-x-100"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        {/* Actions */}
-        <div className="hidden lg:flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
-            onClick={onToggleAudio}
+            onClick={handleToggleAudio}
             aria-label={audioOn ? content.soundOn : content.soundOff}
-            aria-pressed={audioOn}
-            className={`inline-flex h-10 w-10 items-center justify-center border transition-colors cursor-pointer ${
-              audioOn
-                ? 'border-[#345DDF] text-white bg-[#345DDF]/20'
-                : 'border-white/15 text-[#9CA5B0] hover:text-white hover:border-white/35'
-            }`}
+            title={audioOn ? content.soundOn : content.soundOff}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/14 bg-white/[0.04] text-[#EEECE6]/80 transition-colors hover:border-white/30 hover:text-white"
           >
-            {audioOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            {audioOn ? <Volume2 className="h-4 w-4 text-[#5B82FF]" /> : <VolumeX className="h-4 w-4" />}
           </button>
 
           <button
             type="button"
             onClick={onToggleLocale}
             aria-label={content.langSwitchLabel}
-            className="inline-flex h-10 items-center justify-center border border-white/20 px-4 text-xs font-semibold text-[#EEECE6] hover:border-white hover:bg-white/5 transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex h-9 items-center justify-center rounded-full border border-white/16 bg-white/[0.05] px-3.5 text-xs font-semibold tracking-wider text-[#EEECE6] transition-colors hover:border-[#5B82FF]/60 hover:bg-white/[0.1]"
           >
             {content.langSwitchText}
           </button>
 
           <a
-            href={whatsappUrl}
+            href={buildWhatsAppUrl(locale)}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-10 items-center gap-2 bg-[#F2EFE9] px-5 text-xs font-bold text-[#090B0E] hover:bg-[#345DDF] hover:text-white transition-colors whitespace-nowrap"
+            className="hidden sm:inline-flex btn-flagship h-9 items-center rounded-full bg-[#EEECE6] px-4 text-xs font-semibold text-[#090B0E] hover:bg-[#345DDF] hover:text-white"
           >
             <span>{content.cta}</span>
-            <ArrowIcon className="h-3.5 w-3.5" />
+            <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
-        </div>
-
-        {/* Mobile controls */}
-        <div className="flex lg:hidden items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={onToggleLocale}
-            aria-label={content.langSwitchLabel}
-            className="inline-flex h-9 items-center justify-center border border-white/20 px-3 text-xs font-semibold text-[#EEECE6] cursor-pointer"
-          >
-            {content.langSwitchText}
-          </button>
 
           <button
             type="button"
-            onClick={onToggleAudio}
-            aria-label={audioOn ? content.soundOn : content.soundOff}
-            aria-pressed={audioOn}
-            className={`inline-flex h-9 w-9 items-center justify-center border cursor-pointer ${
-              audioOn
-                ? 'border-[#345DDF] text-white bg-[#345DDF]/20'
-                : 'border-white/20 text-[#9CA5B0]'
-            }`}
-          >
-            {audioOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-nav-drawer"
+            onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? content.closeMenu : content.openMenu}
-            className="inline-flex h-9 w-9 items-center justify-center border border-white/20 text-[#EEECE6] cursor-pointer"
+            aria-expanded={mobileOpen}
+            className="inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-full border border-white/16 bg-white/[0.05] text-[#EEECE6]"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile drawer */}
+      {/* Mobile Full-Width Editorial Drawer */}
       {mobileOpen && (
-        <div
-          id="mobile-nav-drawer"
-          className="lg:hidden border-t border-white/10 bg-[#090B0E] px-5 py-6"
-        >
-          <nav
-            aria-label={locale === 'ar' ? 'قائمة الموبايل' : 'Mobile navigation'}
-            className="flex flex-col divide-y divide-white/10"
-          >
-            {navItems.map((item) => (
+        <div className="lg:hidden border-t border-white/10 bg-[#090B0E]/98 backdrop-blur-2xl px-6 py-6">
+          <nav className="flex flex-col gap-4">
+            {links.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="py-4 text-lg font-medium text-[#EEECE6]/90 hover:text-white"
+                className="font-display text-xl font-bold text-[#EEECE6] py-1.5 border-b border-white/8"
               >
                 {item.label}
               </a>
             ))}
+            <a
+              href={buildWhatsAppUrl(locale)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileOpen(false)}
+              className="mt-3 btn-flagship h-12 rounded-full bg-[#345DDF] px-6 text-sm font-semibold text-white"
+            >
+              <span>{content.cta}</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
           </nav>
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setMobileOpen(false)}
-            className="mt-6 flex h-12 w-full items-center justify-center gap-2 bg-[#F2EFE9] px-6 text-sm font-bold text-[#090B0E] hover:bg-[#345DDF] hover:text-white"
-          >
-            <span>{content.cta}</span>
-            <ArrowIcon className="h-4 w-4" />
-          </a>
         </div>
       )}
     </header>

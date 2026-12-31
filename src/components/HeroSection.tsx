@@ -1,12 +1,9 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, ArrowUpLeft, ArrowUpRight } from 'lucide-react';
-import { AyEmblem3D } from '@/components/brand/AyEmblem3D';
+import { ArrowDownRight, ArrowUpRight, Play } from 'lucide-react';
 import { buildWhatsAppUrl, type Locale } from '@/config/site';
 import type { SiteContent } from '@/content/translations';
-
-gsap.registerPlugin(ScrollTrigger);
+import { AyEmblem3D } from '@/components/brand/AyEmblem3D';
 
 interface HeroSectionProps {
   locale: Locale;
@@ -14,287 +11,210 @@ interface HeroSectionProps {
 }
 
 /**
- * Hero — Luxury Sports Campaign Visual Direction
- *
- * Distinct tonal architecture: warm Bone-White outer editorial frame
- * surrounding an expanding Midnight-Slate studio stage, with Coach Ahmed
- * (IMG_6852.JPG) as the sharp foreground focal point and the brushed-titanium
- * 3D AY sculpture integrated into the architectural background depth plane.
- *
- * Choreographed timeline (~1.4s total, 60fps GPU transforms, zero blank state):
- *   0.00–0.25s : Sharp photographic frame immediately visible.
- *   0.25–0.85s : Stage expands smoothly to full-bleed viewport composition.
- *   0.55–1.10s : Synchronized whole-line masked headline reveal.
- *   0.85–1.35s : Supporting copy and high-contrast primary CTA settle.
+ * Chapter 01 — Flagship Athletic Campaign Opening
+ * Choreographed ~1.35s entrance (runs once on initial mount, never replays on language toggle):
+ *   0.00–0.25s : Sharp photographic frame immediately visible (no blank screen, no loader)
+ *   0.25–0.85s : Architectural titanium frame expands smoothly into full-bleed campaign canvas
+ *   0.55–1.10s : Whole-line masked editorial typography reveal (preserves Arabic ligatures)
+ *   0.85–1.35s : Supporting proposition, 3D AY depth plaque, and primary WhatsApp CTA settle
  */
 export function HeroSection({ locale, content }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const photoWrapRef = useRef<HTMLDivElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
   const photoRef = useRef<HTMLImageElement | null>(null);
-  const emblemRef = useRef<HTMLDivElement | null>(null);
-
-  const isRtl = locale === 'ar';
-  const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
-  const whatsappUrl = buildWhatsAppUrl(locale);
+  const hasAnimatedRef = useRef(false);
 
   useEffect(() => {
-    const prefersReduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-    if (prefersReduced || !sectionRef.current) return;
+    if (hasAnimatedRef.current || !sectionRef.current) return;
+    hasAnimatedRef.current = true;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-      // 0.00–0.85s: Outer architectural stage expands smoothly to full-bleed
-      if (stageRef.current) {
+      // 0.00-0.80s: Photographic frame expands cleanly from sharp framed editorial plate to full-bleed
+      if (frameRef.current) {
         tl.fromTo(
-          stageRef.current,
-          { clipPath: 'inset(2.5% 2.5% 2.5% 2.5% round 4px)' },
-          {
-            clipPath: 'inset(0% 0% 0% 0% round 0px)',
-            duration: 0.85,
-            ease: 'power4.out',
-          },
-          0
+          frameRef.current,
+          { clipPath: 'inset(5% 6% 6% 6% round 14px)' },
+          { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 0.8, ease: 'power4.inOut' },
+          0.0
+        );
+      }
+      if (photoRef.current) {
+        tl.fromTo(
+          photoRef.current,
+          { scale: 1.06 },
+          { scale: 1.0, duration: 1.05, ease: 'power3.out' },
+          0.0
         );
       }
 
-      // Foreground coach & background depth move together smoothly
-      if (photoWrapRef.current) {
-        tl.fromTo(
-          photoWrapRef.current,
-          { scale: 1.06, y: 12 },
-          { scale: 1, y: 0, duration: 0.9, ease: 'power3.out', clearProps: 'transform' },
-          0
-        );
-      }
-
-      if (emblemRef.current) {
-        tl.fromTo(
-          emblemRef.current,
-          { scale: 0.92, opacity: 0.35 },
-          { scale: 1, opacity: 0.85, duration: 0.95, ease: 'power3.out', clearProps: 'transform' },
-          0.15
-        );
-      }
-
-      // 0.55–1.10s: Whole-line masked typography reveal (preserves Arabic shaping)
+      // 0.42-0.98s: Whole-line masked typography reveal (preserves Arabic ligatures)
       tl.fromTo(
-        '.hero-line',
-        { yPercent: 105 },
-        {
-          yPercent: 0,
-          duration: 0.65,
-          stagger: 0.09,
-          ease: 'power4.out',
-          clearProps: 'transform',
-        },
-        0.5
+        '.hero-line-inner',
+        { yPercent: 100, opacity: 0.01 },
+        { yPercent: 0, opacity: 1, duration: 0.58, stagger: 0.1, ease: 'power4.out' },
+        0.42
       );
 
-      // 0.85–1.35s: Supporting copy and primary CTA settle
+      // 0.72-1.20s: Supporting copy, CTA & 3D AY depth plaque settle
       tl.fromTo(
         '.hero-settle',
-        { opacity: 0, y: 14 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.5,
-          stagger: 0.07,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-        },
-        0.82
+        { y: 16, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.48, stagger: 0.07, ease: 'power3.out' },
+        0.72
       );
-
-      // Scroll continuation: subtle depth separation between coach and 3D plane
-      if (photoRef.current && sectionRef.current) {
-        gsap.to(photoRef.current, {
-          yPercent: 8,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: true,
-          },
-        });
-      }
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [locale]);
+  }, []);
+
+  const isAr = locale === 'ar';
 
   return (
     <section
-      ref={sectionRef}
       id="top"
-      className="relative min-h-[100svh] w-full overflow-hidden bg-[#EEECE6] text-[#EEECE6]"
+      ref={sectionRef}
+      className="relative min-h-[100svh] w-full overflow-hidden bg-[#090B0E] text-[#EEECE6]"
     >
-      {/* Expanding Midnight-Slate Architectural Stage */}
+      {/* Full-Bleed Architectural Photographic Stage */}
       <div
-        ref={stageRef}
-        className="relative min-h-[100svh] w-full overflow-hidden bg-[#101620] flex items-end lg:items-center pt-24 pb-12 sm:pb-16 lg:py-24"
+        ref={frameRef}
+        className="absolute inset-0 will-change-[clip-path]"
       >
-        {/* Layered Architectural Studio Environment (replaces flat black) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background: isRtl
-              ? 'radial-gradient(ellipse 70% 80% at 24% 48%, #1E2C40 0%, #121A26 52%, #0B0F17 100%)'
-              : 'radial-gradient(ellipse 70% 80% at 76% 48%, #1E2C40 0%, #121A26 52%, #0B0F17 100%)',
-          }}
-        />
-
-        {/* Integrated 3D Brushed-Titanium AY Sculpture in the architectural depth plane */}
-        <div
-          ref={emblemRef}
-          aria-hidden="true"
-          className={`pointer-events-none absolute top-1/2 -translate-y-1/2 z-[1] h-[340px] w-[420px] sm:h-[440px] sm:w-[560px] lg:h-[540px] lg:w-[680px] opacity-85 ${
-            isRtl
-              ? 'left-[-4%] sm:left-[2%] lg:left-[6%]'
-              : 'right-[-4%] sm:right-[2%] lg:right-[6%]'
-          }`}
-        >
-          <AyEmblem3D
-            className="h-full w-full"
-            interactive
-            scale={1.08}
-            cobaltIntensity={1.35}
-            particles={false}
+        <picture>
+          <source
+            media="(min-width: 768px)"
+            srcSet="/generated/photos/hero-campaign-desktop.webp"
+            type="image/webp"
           />
-        </div>
+          <img
+            ref={photoRef}
+            src="/generated/photos/hero-campaign-mobile.webp"
+            alt={content.portraitAlt}
+            fetchPriority="high"
+            decoding="sync"
+            className="h-full w-full object-cover object-[50%_18%] sm:object-[58%_16%] lg:object-[64%_14%] will-change-transform"
+          />
+        </picture>
 
-        {/* Sharp Foreground Coach Focal Frame (IMG_6852.JPG — never mirrored) */}
+        {/* Directional editorial light-falloff preserving full clarity on Coach Ahmed */}
         <div
-          ref={photoWrapRef}
-          className={`pointer-events-none absolute inset-y-0 z-[2] w-full lg:w-[54%] xl:w-[50%] flex items-end justify-center ${
-            isRtl ? 'left-0 lg:justify-start' : 'right-0 lg:justify-end'
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#090B0E] via-[#090B0E]/30 to-[#090B0E]/45"
+        />
+        <div
+          aria-hidden="true"
+          className={`absolute inset-0 ${
+            isAr
+              ? 'bg-gradient-to-l from-[#090B0E]/88 via-[#090B0E]/38 to-transparent'
+              : 'bg-gradient-to-r from-[#090B0E]/88 via-[#090B0E]/38 to-transparent'
           }`}
-        >
-          <div className="relative h-full w-full max-w-[780px] overflow-hidden">
-            <picture>
-              <source
-                media="(max-width: 640px)"
-                srcSet="/images/coach/hero-coach-6852-mobile.webp"
-                type="image/webp"
-              />
-              <img
-                ref={photoRef}
-                src="/images/coach/hero-coach-6852.webp"
-                alt={content.portraitAlt}
-                width={1562}
-                height={2065}
-                fetchPriority="high"
-                className="h-full w-full object-cover object-[50%_14%] will-change-transform"
-              />
-            </picture>
+        />
+      </div>
 
-            {/* Clean edge feathering only at boundaries — keeps Ahmed crisp and natural */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0"
-              style={{
-                background: isRtl
-                  ? 'linear-gradient(270deg, #101620 0%, rgba(16,22,32,0.55) 14%, transparent 36%, transparent 82%, rgba(16,22,32,0.65) 100%)'
-                  : 'linear-gradient(90deg, #101620 0%, rgba(16,22,32,0.55) 14%, transparent 36%, transparent 82%, rgba(16,22,32,0.65) 100%)',
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(16,22,32,0.45) 0%, transparent 22%, transparent 72%, rgba(11,15,23,0.96) 100%)',
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 lg:hidden"
-              style={{
-                background:
-                  'linear-gradient(180deg, rgba(16,22,32,0.22) 0%, rgba(16,22,32,0.12) 38%, rgba(11,15,23,0.88) 72%, #0B0F17 100%)',
-              }}
-            />
+      {/* Subtle architectural hairline grid accent */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-20 h-px bg-gradient-to-r from-transparent via-white/12 to-transparent"
+      />
+
+      {/* Foreground Editorial Composition */}
+      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-[1400px] flex-col justify-between px-5 pt-28 pb-10 sm:px-8 lg:px-12 lg:pt-32 lg:pb-12">
+        {/* Top Metadata Strip */}
+        <div className="hero-settle flex flex-wrap items-center justify-between gap-4">
+          <div className="inline-flex items-center gap-3">
+            <span className="h-2 w-2 rounded-full bg-[#345DDF] shadow-[0_0_14px_#345DDF]" />
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-editorial text-[#EEECE6]/85">
+              {content.eyebrow}
+            </span>
           </div>
+          <span className="hidden md:inline-block text-xs font-medium text-[#929BA5]">
+            {content.coachIdentity}
+          </span>
         </div>
 
-        {/* Editorial Typography & High-Contrast Conversion */}
-        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14">
-          <div className="max-w-2xl xl:max-w-3xl pt-[34svh] sm:pt-[34svh] lg:pt-6">
-            {/* Eyebrow */}
-            <div className="hero-settle mb-5 flex items-center gap-4">
-              <span className="h-[2px] w-10 bg-[#345DDF]" aria-hidden="true" />
-              <p className="tracking-eyebrow text-[11px] font-semibold tracking-[0.26em] text-[#EEECE6]/85 uppercase sm:text-xs">
-                {content.eyebrow}
-              </p>
-            </div>
-
-            {/* Whole-line masked headline (independent EN & AR rhythm) */}
+        {/* Lower Editorial Split: Monumental Typography + Integrated 3D AY Signature Plaque */}
+        <div className="mt-auto grid grid-cols-1 items-end gap-8 pt-24 lg:grid-cols-12 lg:gap-6">
+          <div className="lg:col-span-8">
             <h1
               className={`font-display font-extrabold text-[#EEECE6] ${
-                isRtl
-                  ? 'text-[clamp(2.65rem,6.6vw,5.4rem)] leading-[1.26]'
-                  : 'text-[clamp(3.1rem,7.8vw,6.6rem)] leading-[0.96] tracking-[-0.03em]'
+                isAr
+                  ? 'text-[clamp(2.15rem,6vw,4.7rem)] leading-[1.18]'
+                  : 'text-[clamp(1.95rem,5.2vw,4.85rem)] leading-[1.02] tracking-[-0.03em]'
               }`}
             >
-              <span className="block overflow-hidden pb-1">
-                <span className="hero-line block will-change-transform">
-                  {content.headlineLine1}
-                </span>
+              <span className="line-mask pb-1">
+                <span className="hero-line-inner block">{content.headlineLine1}</span>
               </span>
-              <span className="block overflow-hidden pb-2">
-                <span className="hero-line block text-[#4F77F5] will-change-transform">
+              <span className="line-mask mt-0.5 sm:mt-1.5 pb-1.5">
+                <span className="hero-line-inner block text-[#EEECE6]">
                   {content.headlineLine2}
                 </span>
               </span>
             </h1>
 
-            {/* Supporting copy */}
-            <p className="hero-settle mt-6 max-w-lg text-base leading-relaxed text-[#EEECE6]/86 sm:text-lg">
+            <p className="hero-settle mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-[#EEECE6]/82">
               {content.subcopy}
             </p>
 
-            {/* Coach identity */}
-            <p className="hero-settle mt-3.5 text-xs font-medium tracking-[0.06em] text-[#929BA5] sm:text-sm">
-              {content.coachIdentity}
-            </p>
-
-            {/* High-contrast Bone-White Primary CTA + Editorial Secondary Link */}
-            <div className="hero-settle mt-9 flex flex-wrap items-center gap-4">
+            {/* Primary Conversion Action + Secondary Results Anchor */}
+            <div className="hero-settle mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4">
               <a
-                href={whatsappUrl}
+                href={buildWhatsAppUrl(locale)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-14 items-center gap-3 bg-[#EEECE6] px-8 text-sm font-bold text-[#090B0E] transition-colors hover:bg-[#345DDF] hover:text-white"
+                className="btn-flagship h-13 sm:h-14 rounded-full bg-[#EEECE6] px-7 sm:px-8 text-sm sm:text-[15px] font-bold text-[#090B0E] shadow-[0_14px_40px_rgba(0,0,0,0.45)] hover:bg-[#345DDF] hover:text-white hover:shadow-[0_16px_44px_rgba(52,93,223,0.4)]"
               >
                 <span>{content.primaryCta}</span>
-                <ArrowIcon className="h-4 w-4" />
+                <ArrowUpRight className="h-4 w-4" />
               </a>
 
               <a
                 href="#transformations"
-                className="inline-flex h-14 items-center gap-2.5 border border-[#EEECE6]/30 bg-[#0B0F17]/50 backdrop-blur-sm px-7 text-sm font-semibold text-[#EEECE6] transition-colors hover:border-[#EEECE6] hover:bg-white/10"
+                className="inline-flex h-13 sm:h-14 items-center gap-2.5 rounded-full border border-white/22 bg-[#090B0E]/45 px-6 text-sm font-semibold text-[#EEECE6] backdrop-blur-md transition-colors hover:border-white/45 hover:bg-white/10"
               >
                 <span>{content.secondaryCta}</span>
-                <ArrowDown className="h-4 w-4" />
+                <ArrowDownRight className="h-4 w-4 text-[#5B82FF]" />
               </a>
             </div>
 
-            {/* Online coaching clarity strip */}
-            <div className="hero-settle mt-10 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-white/15 pt-5 text-xs font-medium text-[#EEECE6]/80">
+            {/* Concise 3-pillar focus bar */}
+            <div className="hero-settle mt-9 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/14 pt-5 text-xs sm:text-[13px] font-medium text-[#929BA5]">
               {content.quickFocus.map((item, idx) => (
-                <div key={item} className="flex items-center gap-2.5">
-                  <span className="font-display text-xs font-bold text-[#4F77F5]">
+                <span key={item} className="inline-flex items-center gap-2.5">
+                  <span className="font-mono text-[10px] text-[#5B82FF]">
                     0{idx + 1}
                   </span>
-                  <span>{item}</span>
-                </div>
+                  <span className="text-[#EEECE6]/85">{item}</span>
+                </span>
               ))}
             </div>
+          </div>
+
+          {/* Integrated Live 3D Brushed Titanium AY Emblem Plaque (Desktop) */}
+          <div className="hero-settle hidden lg:col-span-4 lg:flex lg:justify-end">
+            <a
+              href="#brand-film"
+              className="group relative flex w-full max-w-[300px] flex-col overflow-hidden rounded-2xl border border-white/14 bg-[#0D121B]/72 p-4 backdrop-blur-xl transition-all duration-500 hover:border-[#5B82FF]/50 hover:bg-[#111826]/85"
+            >
+              <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-editorial text-[#929BA5]">
+                <span>{isAr ? 'هوية العلامة ثلاثية الأبعاد' : 'AY · 3D BRAND SIGNATURE'}</span>
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/15 text-[#EEECE6] transition-colors group-hover:border-[#5B82FF] group-hover:bg-[#345DDF]">
+                  <Play className="h-2.5 w-2.5 fill-current" />
+                </span>
+              </div>
+              <div className="relative mt-2 h-36 w-full">
+                <AyEmblem3D className="h-full w-full" interactive scale={1.08} particles={false} />
+              </div>
+              <div className="mt-2 flex items-center justify-between border-t border-white/10 pt-2.5 text-[11px] text-[#EEECE6]/75">
+                <span>{isAr ? 'شاهد الفيلم السينمائي' : 'Watch Brand Film'}</span>
+                <span className="font-mono text-[#5B82FF]">00:05</span>
+              </div>
+            </a>
           </div>
         </div>
       </div>

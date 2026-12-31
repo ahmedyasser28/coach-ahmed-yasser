@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { ArrowUpLeft, ArrowUpRight, Minus, Plus } from 'lucide-react';
+import { ArrowUpRight, Minus, Plus } from 'lucide-react';
 import { buildWhatsAppUrl, type Locale } from '@/config/site';
 import type { SiteContent } from '@/content/translations';
-import { audioEngine } from '@/lib/audio';
 
 interface FaqSectionProps {
   locale: Locale;
@@ -10,86 +9,90 @@ interface FaqSectionProps {
 }
 
 /**
- * Warm Stone Chapter (#E6E1D7):
- * Clean, high-contrast editorial FAQ accordion without decorative clutter.
+ * Chapter 07 — Questions & Clarity (Clean Editorial Bone White Surface)
  */
 export function FaqSection({ locale, content }: FaqSectionProps) {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const isRtl = locale === 'ar';
-  const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
-  const whatsappUrl = buildWhatsAppUrl(locale);
-
-  const toggle = (idx: number) => {
-    setOpenIndex((prev) => (prev === idx ? null : idx));
-    audioEngine.playTick();
-  };
+  const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const isAr = locale === 'ar';
 
   return (
     <section
       id="faq"
-      className="relative bg-[#E6E1D7] text-[#0D1117] py-24 sm:py-36"
+      className="relative bg-[#EEECE6] text-[#0C0F14] py-20 sm:py-28 lg:py-32"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5 reveal-up">
-            <div className="mb-5 flex items-center gap-4">
-              <span className="h-[2px] w-10 bg-[#345DDF]" aria-hidden="true" />
-              <p className="tracking-eyebrow text-xs font-semibold tracking-[0.24em] text-[#525B66] uppercase">
-                {content.eyebrow}
-              </p>
-            </div>
-            <h2 className="font-display text-[clamp(2.1rem,4.4vw,3.8rem)] font-extrabold leading-[1.04] text-[#0D1117]">
+          {/* Left Sticky Editorial Header */}
+          <div className="lg:col-span-5">
+            <p className="text-[11px] font-bold uppercase tracking-editorial text-[#345DDF]">
+              {content.eyebrow}
+            </p>
+            <h2
+              className={`mt-3 font-display font-extrabold text-[#0C0F14] ${
+                isAr
+                  ? 'text-3xl sm:text-5xl'
+                  : 'text-3xl sm:text-5xl leading-[1.0] tracking-[-0.03em]'
+              }`}
+            >
               {content.headline}
             </h2>
-            <p className="mt-8 text-sm text-[#525B66]">{content.bottomNote}</p>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-flex h-12 items-center gap-2.5 bg-[#090B0E] px-6 text-sm font-bold text-[#F2EFE9] transition-colors hover:bg-[#345DDF] hover:text-white"
-            >
-              <span>{content.bottomCta}</span>
-              <ArrowIcon className="h-4 w-4" />
-            </a>
+
+            <div className="mt-8 rounded-2xl border border-[#0C0F14]/14 bg-[#E3DFD6]/70 p-6">
+              <p className="text-sm font-medium text-[#0C0F14]/80">
+                {content.bottomNote}
+              </p>
+              <a
+                href={buildWhatsAppUrl(locale)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#345DDF] hover:underline"
+              >
+                <span>{content.bottomCta}</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
           </div>
 
-          <div className="lg:col-span-7 divide-y divide-[#0D1117]/15 border-y border-[#0D1117]/15 reveal-up">
+          {/* Right Accessible Accordion */}
+          <div className="lg:col-span-7 divide-y divide-[#0C0F14]/14 border-y border-[#0C0F14]/14">
             {content.items.map((item, idx) => {
-              const isOpen = openIndex === idx;
+              const isOpen = openIdx === idx;
+              const panelId = `faq-panel-${idx}`;
+              const btnId = `faq-btn-${idx}`;
               return (
-                <div key={item.q}>
-                  <button
-                    type="button"
-                    onClick={() => toggle(idx)}
-                    aria-expanded={isOpen}
-                    aria-controls={`faq-answer-${idx}`}
-                    className="flex w-full items-center justify-between gap-4 py-6 text-start cursor-pointer group"
+                <div key={item.q} className="py-5 sm:py-6">
+                  <h3>
+                    <button
+                      id={btnId}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpenIdx(isOpen ? null : idx)}
+                      className="flex w-full items-center justify-between gap-4 text-start"
+                    >
+                      <span className="font-display text-lg sm:text-xl font-bold text-[#0C0F14]">
+                        {item.q}
+                      </span>
+                      <span
+                        className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                          isOpen
+                            ? 'border-[#345DDF] bg-[#345DDF] text-white'
+                            : 'border-[#0C0F14]/20 text-[#0C0F14]'
+                        }`}
+                      >
+                        {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                      </span>
+                    </button>
+                  </h3>
+                  <div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={btnId}
+                    hidden={!isOpen}
+                    className="mt-4 pe-8 text-[15px] sm:text-base leading-relaxed text-[#0C0F14]/76"
                   >
-                    <span className="text-base font-semibold text-[#0D1117] group-hover:text-[#345DDF] sm:text-lg transition-colors">
-                      {item.q}
-                    </span>
-                    <span
-                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center border transition-colors ${
-                        isOpen
-                          ? 'border-[#345DDF] bg-[#345DDF] text-white'
-                          : 'border-[#0D1117]/25 text-[#525B66] group-hover:border-[#0D1117]'
-                      }`}
-                    >
-                      {isOpen ? (
-                        <Minus className="h-4 w-4" />
-                      ) : (
-                        <Plus className="h-4 w-4" />
-                      )}
-                    </span>
-                  </button>
-                  {isOpen && (
-                    <div
-                      id={`faq-answer-${idx}`}
-                      className="pb-6 pe-10 text-sm leading-relaxed text-[#525B66] sm:text-base"
-                    >
-                      {item.a}
-                    </div>
-                  )}
+                    {item.a}
+                  </div>
                 </div>
               );
             })}

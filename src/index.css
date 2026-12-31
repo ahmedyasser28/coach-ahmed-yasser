@@ -1,98 +1,127 @@
 @import "tailwindcss";
 
 @theme {
-  /* Architectural Athletic Palette */
-  --color-obsidian: #090b0e;
-  --color-midnight: #101722;
-  --color-slate-deep: #18232e;
-  --color-bone: #f2efe9;
-  --color-stone: #e6e1d7;
-  --color-cobalt: #345ddf;
-  --color-cobalt-bright: #4f77f5;
-  --color-titanium: #6e7782;
+  /* Flagship Brand Palette */
+  --color-obsidian: #090B0E;
+  --color-obsidian-soft: #10151D;
+  --color-midnight: #18232E;
+  --color-cobalt: #345DDF;
+  --color-cobalt-bright: #5B82FF;
+  --color-titanium: #929BA5;
+  --color-bone: #EEECE6;
+  --color-bone-light: #F6F4EF;
+  --color-stone: #E3DFD6;
+  --color-ink: #0C0F14;
 
   /* Typography */
-  --font-display: "Syne", "Alexandria", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-  --font-arabic-display: "Alexandria", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-  --font-arabic: "IBM Plex Sans Arabic", "Alexandria", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Syne", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-ar-display: "Alexandria", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-ar-sans: "IBM Plex Sans Arabic", "Alexandria", system-ui, sans-serif;
 }
 
-:root {
-  --bg-obsidian: #090b0e;
-  --bg-midnight: #101722;
-  --bg-bone: #f2efe9;
-  --bg-stone: #e6e1d7;
-  --ink-dark: #0d1117;
-  --ink-muted-dark: #525b66;
-  --ink-light: #f2efe9;
-  --ink-muted-light: #9ca5b0;
-  --accent-cobalt: #345ddf;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #090B0E;
+    color: #EEECE6;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    background-color: #090B0E;
+    color: #EEECE6;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Independent Arabic Art Direction & Typography */
+  html[lang="ar"],
+  html[lang="ar"] body {
+    font-family: var(--font-ar-sans);
+    letter-spacing: 0 !important;
+  }
+
+  html[lang="ar"] .font-display {
+    font-family: var(--font-ar-display);
+    letter-spacing: 0 !important;
+    line-height: 1.18 !important;
+  }
+
+  html[lang="ar"] .tracking-editorial {
+    letter-spacing: 0 !important;
+  }
+
+  :focus-visible {
+    outline: 2px solid #5B82FF;
+    outline-offset: 3px;
+  }
 }
 
-html {
-  scroll-behavior: smooth;
-  background-color: var(--bg-bone);
-  color: var(--ink-dark);
-  font-family: var(--font-sans);
-  overflow-x: clip;
+/* Precision Architectural Utilities */
+.tracking-editorial {
+  letter-spacing: 0.22em;
 }
 
-body {
-  background-color: var(--bg-bone);
-  color: var(--ink-dark);
-  overflow-x: clip;
-  min-height: 100svh;
+.hairline-dark {
+  border-color: rgba(238, 236, 230, 0.12);
 }
 
-/* Independent Arabic Typography — zero Latin letter-spacing, balanced line height */
-html[lang="ar"] body {
-  font-family: var(--font-arabic);
+.hairline-light {
+  border-color: rgba(12, 15, 20, 0.12);
 }
 
-html[lang="ar"] .font-display,
-html[lang="ar"] h1,
-html[lang="ar"] h2,
-html[lang="ar"] h3,
-html[lang="ar"] h4 {
-  font-family: var(--font-arabic-display);
-  letter-spacing: 0 !important;
+/* Subtle studio metallic sheen on brushed titanium cards */
+.titanium-surface {
+  background: linear-gradient(
+    145deg,
+    rgba(24, 35, 46, 0.78) 0%,
+    rgba(13, 18, 26, 0.92) 55%,
+    rgba(9, 11, 14, 0.98) 100%
+  );
+  border: 1px solid rgba(146, 155, 165, 0.18);
 }
 
-html[lang="ar"] .tracking-eyebrow {
-  letter-spacing: 0.01em !important;
+.editorial-light-surface {
+  background-color: #EEECE6;
+  color: #0C0F14;
 }
 
-/* Tabular figures for structural indices */
-.tabular-num {
-  font-variant-numeric: tabular-nums;
+@layer components {
+  /* Primary flagship conversion button with architectural cobalt fill sweep */
+  .btn-flagship {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    overflow: hidden;
+    font-weight: 600;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  .btn-flagship:hover {
+    transform: translateY(-2px);
+  }
+
+  .btn-flagship:active {
+    transform: translateY(0);
+  }
 }
 
-/* Accessible focus ring */
-:focus-visible {
-  outline: 2px solid #345ddf;
-  outline-offset: 3px;
+/* Reveal clip container for whole-line typography (preserves Arabic ligatures) */
+.line-mask {
+  overflow: hidden;
+  display: block;
 }
 
-/* Skip to content link */
-.skip-link {
-  position: fixed;
-  top: -100px;
-  inset-inline-start: 16px;
-  z-index: 100;
-  padding: 12px 20px;
-  background: #345ddf;
-  color: #ffffff;
-  font-weight: 600;
-  font-size: 0.875rem;
-  transition: top 150ms ease;
-}
-
-.skip-link:focus {
-  top: 16px;
-}
-
-/* Respect reduced motion globally */
+/* Reduced motion safety */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -103,6 +132,5 @@ html[lang="ar"] .tracking-eyebrow {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }

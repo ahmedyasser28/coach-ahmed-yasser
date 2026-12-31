@@ -1,4 +1,4 @@
-import { Instagram, MessageCircle } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { AyLogo } from '@/components/brand/AyLogo';
 import { buildWhatsAppUrl, SITE_CONFIG, type Locale } from '@/config/site';
 import type { SiteContent } from '@/content/translations';
@@ -7,45 +7,40 @@ interface FooterProps {
   locale: Locale;
   content: SiteContent['footer'];
   nav: SiteContent['nav'];
-  onSetLocale: (next: Locale) => void;
 }
 
-export function Footer({ locale, content, nav, onSetLocale }: FooterProps) {
-  const whatsappUrl = buildWhatsAppUrl(locale);
+export function Footer({ locale, content, nav }: FooterProps) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-white/10 bg-[#07090C] pt-16 pb-28 sm:pb-14">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+    <footer className="border-t border-white/10 bg-[#07090C] text-[#929BA5] pb-24 lg:pb-12 pt-16">
+      <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 pb-12 border-b border-white/10">
+          <div className="md:col-span-5">
             <AyLogo size="md" sublabel={content.sublabel} />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-[#929BA5]">
               {content.tagline}
             </p>
           </div>
 
-          <div className="lg:col-span-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#EEECE6]/80 tracking-eyebrow">
+          <div className="md:col-span-3">
+            <h3 className="text-xs font-bold uppercase tracking-editorial text-[#EEECE6]">
               {content.navigationTitle}
-            </p>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#929BA5]">
-              <li>
-                <a href="#about" className="hover:text-[#EEECE6] transition-colors">
-                  {nav.about}
-                </a>
-              </li>
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <a href="#coaching" className="hover:text-[#EEECE6] transition-colors">
                   {nav.coaching}
                 </a>
               </li>
               <li>
-                <a
-                  href="#transformations"
-                  className="hover:text-[#EEECE6] transition-colors"
-                >
+                <a href="#transformations" className="hover:text-[#EEECE6] transition-colors">
                   {nav.transformations}
+                </a>
+              </li>
+              <li>
+                <a href="#about" className="hover:text-[#EEECE6] transition-colors">
+                  {nav.about}
                 </a>
               </li>
               <li>
@@ -56,23 +51,23 @@ export function Footer({ locale, content, nav, onSetLocale }: FooterProps) {
             </ul>
           </div>
 
-          <div className="lg:col-span-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#EEECE6]/80 tracking-eyebrow">
+          <div className="md:col-span-4">
+            <h3 className="text-xs font-bold uppercase tracking-editorial text-[#EEECE6]">
               {content.contactTitle}
-            </p>
-            <ul className="mt-4 space-y-3 text-sm text-[#929BA5]">
+            </h3>
+            <ul className="mt-4 space-y-3 text-sm">
               <li>
                 <a
-                  href={whatsappUrl}
+                  href={buildWhatsAppUrl(locale)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 hover:text-[#EEECE6] transition-colors"
+                  className="inline-flex items-center gap-2 text-[#EEECE6] hover:text-[#5B82FF] transition-colors"
                 >
-                  <MessageCircle className="h-4 w-4 text-[#4F77F5]" />
                   <span>{content.directWhatsapp}:</span>
-                  <span dir="ltr" className="text-[#EEECE6]/90">
+                  <span dir="ltr" className="font-mono">
                     {SITE_CONFIG.whatsapp.internationalDisplay}
                   </span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               </li>
               {SITE_CONFIG.social.instagram && (
@@ -81,51 +76,24 @@ export function Footer({ locale, content, nav, onSetLocale }: FooterProps) {
                     href={SITE_CONFIG.social.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2.5 hover:text-[#EEECE6] transition-colors"
+                    className="inline-flex items-center gap-2 hover:text-[#EEECE6] transition-colors"
                   >
-                    <Instagram className="h-4 w-4 text-[#929BA5]" />
                     <span>{content.instagramLabel}:</span>
-                    <span dir="ltr" className="text-[#EEECE6]/90">
-                      {SITE_CONFIG.social.instagramHandle}
-                    </span>
+                    <span dir="ltr">{SITE_CONFIG.social.instagramHandle}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
                 </li>
               )}
             </ul>
-
-            <div className="mt-6 inline-flex border border-white/15">
-              <button
-                type="button"
-                onClick={() => onSetLocale('en')}
-                className={`px-3.5 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
-                  locale === 'en'
-                    ? 'bg-[#345DDF] text-white'
-                    : 'text-[#929BA5] hover:text-[#EEECE6]'
-                }`}
-              >
-                English
-              </button>
-              <button
-                type="button"
-                onClick={() => onSetLocale('ar')}
-                className={`px-3.5 py-1.5 text-xs font-semibold cursor-pointer transition-colors ${
-                  locale === 'ar'
-                    ? 'bg-[#345DDF] text-white'
-                    : 'text-[#929BA5] hover:text-[#EEECE6]'
-                }`}
-              >
-                العربية
-              </button>
-            </div>
           </div>
         </div>
 
-        <div className="mt-14 border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#929BA5]/80">
+        <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#929BA5]/75">
           <p>
             © {year} {content.rights}
           </p>
-          <p dir="ltr" className="tracking-wider uppercase text-[11px]">
-            BUILT. NOT GIVEN.
+          <p dir="ltr" className="font-mono text-[11px] text-[#929BA5]/60">
+            AY · PRECISION IN MOTION
           </p>
         </div>
       </div>

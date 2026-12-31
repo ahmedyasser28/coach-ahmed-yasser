@@ -143,7 +143,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
       primaryCta: 'Start Your Coaching Journey',
       secondaryCta: 'See Real Results',
       portraitAlt:
-        'Coach Ahmed Yasser in a fitted olive athletic shirt, confident online coaching portrait',
+        'Coach Ahmed Yasser in a fitted red athletic jersey, confident international sports campaign portrait',
       quickFocus: ['Custom Training Plan', 'Tailored Nutrition', 'Ongoing Accountability'],
     },
     experience: {
@@ -375,7 +375,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
       coachIdentity: 'كوتش أحمد ياسر · ٤ سنوات خبرة في التدريب',
       primaryCta: 'ابدأ معايا',
       secondaryCta: 'شوف نتائج المتدربين',
-      portraitAlt: 'كوتش أحمد ياسر بتيشيرت رياضي زيتي في بورتريه تدريبي احترافي',
+      portraitAlt: 'كوتش أحمد ياسر بقميص رياضي أحمر في بورتريه تدريبي احترافي',
       quickFocus: ['خطة تمرين مخصصة', 'تغذية على مقاس يومك', 'متابعة وتوجيه مستمر'],
     },
     experience: {
