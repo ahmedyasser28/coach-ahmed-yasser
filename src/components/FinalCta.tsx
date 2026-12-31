@@ -39,8 +39,8 @@ export function FinalCta({ locale, content }: FinalCtaProps) {
             <h2
               className={`mt-4 font-display font-extrabold text-[#EEECE6] ${
                 isAr
-                  ? 'text-3xl sm:text-5xl lg:text-[3.6rem]'
-                  : 'text-3xl sm:text-5xl lg:text-[3.8rem] leading-[0.98] tracking-[-0.03em]'
+                  ? 'text-3xl sm:text-5xl lg:text-[3.5rem]'
+                  : 'text-4xl sm:text-6xl lg:text-[4.6rem] leading-[0.92] tracking-[-0.015em] uppercase'
               }`}
             >
               {content.headline}

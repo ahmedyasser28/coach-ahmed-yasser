@@ -31,7 +31,7 @@ export function FaqSection({ locale, content }: FaqSectionProps) {
               className={`mt-3 font-display font-extrabold text-[#0C0F14] ${
                 isAr
                   ? 'text-3xl sm:text-5xl'
-                  : 'text-3xl sm:text-5xl leading-[1.0] tracking-[-0.03em]'
+                  : 'text-4xl sm:text-6xl leading-[0.94] tracking-[-0.015em] uppercase'
               }`}
             >
               {content.headline}

@@ -7,6 +7,7 @@ import { BrandFilmInterlude } from '@/components/BrandFilmInterlude';
 import { CoachingExperience } from '@/components/CoachingExperience';
 import { TransformationsSection } from '@/components/TransformationsSection';
 import { AboutCoach } from '@/components/AboutCoach';
+import { TrainingFilmSection } from '@/components/TrainingFilmSection';
 import { ProcessTimeline } from '@/components/ProcessTimeline';
 import { FaqSection } from '@/components/FaqSection';
 import { FinalCta } from '@/components/FinalCta';
@@ -66,6 +67,7 @@ export function App() {
         <CoachingExperience locale={locale} content={content.experience} />
         <TransformationsSection locale={locale} content={content.transformations} />
         <AboutCoach locale={locale} content={content.about} />
+        <TrainingFilmSection locale={locale} />
         <ProcessTimeline locale={locale} content={content.process} />
         <FaqSection locale={locale} content={content.faq} />
         <FinalCta locale={locale} content={content.finalCta} />

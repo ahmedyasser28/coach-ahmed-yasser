@@ -65,7 +65,7 @@ export function BrandFilmInterlude({ locale, content }: BrandFilmInterludeProps)
               className={`mt-2 font-display font-extrabold text-[#EEECE6] ${
                 isAr
                   ? 'text-2xl sm:text-4xl lg:text-5xl'
-                  : 'text-2xl sm:text-4xl lg:text-5xl tracking-[-0.025em]'
+                  : 'text-3xl sm:text-5xl lg:text-[3.8rem] leading-[0.94] tracking-[-0.015em] uppercase'
               }`}
             >
               {content.headline}

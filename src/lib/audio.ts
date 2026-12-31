@@ -1,127 +1,141 @@
-import { SITE_CONFIG } from '@/config/site';
-
 /**
- * Optional ambient audio engine.
- * - Muted by default; only initialized on an explicit user click.
- * - If SITE_CONFIG.audio.ambientTrackUrl is provided, streams that track.
- * - Otherwise generates a refined, subtle dark-atmospheric pad using Web Audio API
- *   (no copyrighted music, no broken placeholder MP3s).
+ * Respectful Quran Recitation Audio Controller
+ * - Authentic recitation by Sheikh Yasser Al-Dosari (Surah An-Najm, verses 39–41).
+ * - Disabled by default; starts ONLY upon explicit user interaction.
+ * - Never loops; stops naturally at the end of verse 41 and supports clean replay.
+ * - Persists cleanly across language switches and scrolling.
+ * - Zero background music, zero sound effects, zero pitch/audio alteration.
  */
-class CoachingAudioEngine {
-  private ctx: AudioContext | null = null;
-  private masterGain: GainNode | null = null;
-  private audioEl: HTMLAudioElement | null = null;
-  private oscillators: OscillatorNode[] = [];
-  private isPlaying = false;
+export type QuranPlaybackStatus = 'idle' | 'playing' | 'paused' | 'ended' | 'error';
 
-  public async toggle(): Promise<boolean> {
-    if (this.isPlaying) {
-      this.pause();
-      return false;
+export interface QuranState {
+  status: QuranPlaybackStatus;
+  currentTime: number;
+  duration: number;
+}
+
+export const QURAN_PASSAGE = {
+  src: '/audio/yasser-aldosari-an-najm-39-41.mp3',
+  reciter: {
+    en: 'Sheikh Yasser Al-Dosari',
+    ar: 'الشيخ ياسر الدوسري',
+  },
+  surah: {
+    en: 'Surah An-Najm · Verses 39–41',
+    ar: 'سورة النجم · الآيات ٣٩–٤١',
+  },
+  versesAr: [
+    'وَأَن لَّيْسَ لِلْإِنسَانِ إِلَّا مَا سَعَىٰ',
+    'وَأَنَّ سَعْيَهُ سَوْفَ يُرَىٰ',
+    'ثُمَّ يُجْزَاهُ الْجَزَاءَ الْأَوْفَىٰ',
+  ],
+} as const;
+
+type Listener = (state: QuranState) => void;
+
+class QuranRecitationPlayer {
+  private audio: HTMLAudioElement | null = null;
+  private listeners = new Set<Listener>();
+  private state: QuranState = { status: 'idle', currentTime: 0, duration: 0 };
+
+  private ensureAudio(): HTMLAudioElement | null {
+    if (typeof window === 'undefined') return null;
+    if (!this.audio) {
+      const el = new Audio(QURAN_PASSAGE.src);
+      el.loop = false;
+      el.preload = 'none';
+      el.volume = 0.92;
+
+      el.addEventListener('timeupdate', () => {
+        this.emit({
+          status: el.paused ? this.state.status : 'playing',
+          currentTime: el.currentTime,
+          duration: Number.isFinite(el.duration) ? el.duration : 0,
+        });
+      });
+
+      el.addEventListener('loadedmetadata', () => {
+        this.emit({
+          ...this.state,
+          duration: Number.isFinite(el.duration) ? el.duration : 0,
+        });
+      });
+
+      el.addEventListener('ended', () => {
+        this.emit({
+          status: 'ended',
+          currentTime: 0,
+          duration: Number.isFinite(el.duration) ? el.duration : this.state.duration,
+        });
+      });
+
+      el.addEventListener('error', () => {
+        this.emit({ ...this.state, status: 'error' });
+      });
+
+      this.audio = el;
     }
-    await this.play();
-    return true;
+    return this.audio;
   }
 
-  public getState(): boolean {
-    return this.isPlaying;
+  private emit(next: QuranState): void {
+    this.state = next;
+    this.listeners.forEach((fn) => fn(this.state));
   }
 
-  public async play(): Promise<void> {
-    if (SITE_CONFIG.audio.ambientTrackUrl) {
-      if (!this.audioEl) {
-        this.audioEl = new Audio(SITE_CONFIG.audio.ambientTrackUrl);
-        this.audioEl.loop = true;
-        this.audioEl.volume = 0.25;
-      }
-      try {
-        await this.audioEl.play();
-        this.isPlaying = true;
-      } catch {
-        this.isPlaying = false;
-      }
+  public subscribe(listener: Listener): () => void {
+    this.listeners.add(listener);
+    listener(this.state);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  public getState(): QuranState {
+    return this.state;
+  }
+
+  public async toggle(): Promise<void> {
+    const el = this.ensureAudio();
+    if (!el) return;
+
+    if (this.state.status === 'playing') {
+      el.pause();
+      this.emit({ ...this.state, status: 'paused' });
       return;
     }
 
-    if (typeof window === 'undefined') return;
-    const AudioCtx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AudioCtx) return;
-
-    if (!this.ctx) {
-      this.ctx = new AudioCtx();
-      this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = 0.0001;
-
-      const filter = this.ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 260;
-      filter.Q.value = 1.4;
-
-      this.masterGain.connect(filter);
-      filter.connect(this.ctx.destination);
-
-      // Deep restrained athletic sub-drone chord (A1 + E2 + A2 slightly detuned)
-      const freqs = [55, 82.41, 110.2];
-      freqs.forEach((f, idx) => {
-        if (!this.ctx || !this.masterGain) return;
-        const osc = this.ctx.createOscillator();
-        osc.type = idx === 0 ? 'sine' : 'triangle';
-        osc.frequency.value = f;
-
-        const g = this.ctx.createGain();
-        g.gain.value = idx === 0 ? 0.42 : 0.14;
-        osc.connect(g);
-        g.connect(this.masterGain);
-        osc.start();
-        this.oscillators.push(osc);
-      });
+    if (this.state.status === 'ended') {
+      el.currentTime = 0;
     }
 
-    if (this.ctx.state === 'suspended') {
-      await this.ctx.resume();
-    }
-
-    if (this.masterGain && this.ctx) {
-      const now = this.ctx.currentTime;
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setTargetAtTime(0.08, now, 0.45);
-    }
-    this.isPlaying = true;
-  }
-
-  public pause(): void {
-    if (this.audioEl) {
-      this.audioEl.pause();
-    }
-    if (this.masterGain && this.ctx) {
-      const now = this.ctx.currentTime;
-      this.masterGain.gain.cancelScheduledValues(now);
-      this.masterGain.gain.setTargetAtTime(0.0001, now, 0.25);
-    }
-    this.isPlaying = false;
-  }
-
-  public playTick(): void {
-    if (!this.isPlaying || !this.ctx) return;
     try {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(190, this.ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(95, this.ctx.currentTime + 0.06);
-      gain.gain.setValueAtTime(0.025, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.07);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start();
-      osc.stop(this.ctx.currentTime + 0.08);
+      await el.play();
+      this.emit({
+        status: 'playing',
+        currentTime: el.currentTime,
+        duration: Number.isFinite(el.duration) ? el.duration : this.state.duration,
+      });
     } catch {
-      // ignore subtle feedback errors
+      this.emit({ ...this.state, status: 'error' });
+    }
+  }
+
+  public async replay(): Promise<void> {
+    const el = this.ensureAudio();
+    if (!el) return;
+    el.currentTime = 0;
+    try {
+      await el.play();
+      this.emit({
+        status: 'playing',
+        currentTime: 0,
+        duration: Number.isFinite(el.duration) ? el.duration : this.state.duration,
+      });
+    } catch {
+      this.emit({ ...this.state, status: 'error' });
     }
   }
 }
 
-export const audioEngine = new CoachingAudioEngine();
+export const quranAudio = new QuranRecitationPlayer();

@@ -20,6 +20,8 @@ const MIME = {
   '.jpg': 'image/jpeg',
   '.webm': 'video/webm',
   '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg',
+  '.woff2': 'font/woff2',
   '.json': 'application/json',
 };
 
@@ -185,6 +187,20 @@ async function main() {
     await evalJs(send, `document.getElementById('about')?.scrollIntoView({behavior:'instant'})`);
     await new Promise((r) => setTimeout(r, 600));
     await snap(send, '05-desktop-en-about.jpg');
+
+    await evalJs(send, `document.getElementById('discipline')?.scrollIntoView({behavior:'instant'})`);
+    await new Promise((r) => setTimeout(r, 1200));
+    await snap(send, '05b-desktop-en-discipline.jpg');
+
+    const quranCheck = await evalJs(send, `(async () => {
+      const a = new Audio('/audio/yasser-aldosari-an-najm-39-41.mp3');
+      await new Promise((res, rej) => { a.onloadedmetadata = res; a.onerror = rej; setTimeout(() => rej('timeout'), 6000); });
+      return { ok: true, duration: Number(a.duration.toFixed(2)) };
+    })().catch(e => ({ ok: false, error: String(e) }))`);
+    console.log('QURAN_AUDIO_CHECK:', JSON.stringify(quranCheck));
+
+    const fontsLoaded = await evalJs(send, `Array.from(document.fonts).filter(f => f.status === 'loaded').map(f => f.family + ':' + f.weight)`);
+    console.log('LOADED_FONTS_COUNT:', fontsLoaded?.length, 'FAMILIES:', [...new Set((fontsLoaded || []).map(x => x.split(':')[0]))]);
 
     // === 2. DESKTOP AR (1440x900) ===
     await send('Page.navigate', { url: `http://127.0.0.1:${port}/?lang=ar` });

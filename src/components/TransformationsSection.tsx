@@ -176,8 +176,8 @@ export function TransformationsSection({ locale, content }: TransformationsSecti
             <h2
               className={`mt-3 font-display font-extrabold text-[#EEECE6] ${
                 isAr
-                  ? 'text-3xl sm:text-5xl lg:text-[3.5rem]'
-                  : 'text-3xl sm:text-5xl lg:text-[3.6rem] leading-[0.98] tracking-[-0.03em]'
+                  ? 'text-3xl sm:text-5xl lg:text-[3.4rem]'
+                  : 'text-4xl sm:text-6xl lg:text-[4.4rem] leading-[0.92] tracking-[-0.015em] uppercase'
               }`}
             >
               {content.headline}
@@ -217,8 +217,8 @@ export function TransformationsSection({ locale, content }: TransformationsSecti
                   ? 'عرض أقل'
                   : 'Show Fewer Transformations'
                 : isAr
-                ? `عرض كل النتائج (${TRANSFORMATIONS.length})`
-                : `View All ${TRANSFORMATIONS.length} Transformations`}
+                ? 'شوف كل التحولات'
+                : 'Show All Transformations'}
             </button>
           </div>
         )}

@@ -43,25 +43,20 @@ function hslToRgb(h, s, l) {
 }
 
 /**
- * Continuous DaVinci-style HSL editorial color grading (zero binary masks, zero seams, zero artifacts).
- * Neutralizes gym purple/magenta neon and yellow-green casts into cohesive obsidian/midnight-steel campaign plates
- * while keeping skin texture, facial clarity, and athletic apparel 100% authentic and sharp.
+ * V2 Studio Photographic Enhancement Pipeline:
+ * - Always reads directly from untouched originals in assets/coach-photos/.
+ * - Continuous DaVinci-style HSL grading (zero seams, zero binary artifacts).
+ * - Preserves luminous facial clarity, natural skin texture, and true athletic apparel tones.
+ * - Exports high-density responsive WebP (quality 96) with zero upscaling.
  */
-async function gradeCampaignPhoto({
-  src,
-  crop,
-  outDesktop,
-  outMobile,
-  desktopWidth,
-  mobileWidth,
-  mode,
-}) {
+async function enhancePhoto({ src, crop, outputs, mode }) {
   const meta = await sharp(src).rotate().metadata();
   const left = Math.round(crop.left * meta.width);
   const top = Math.round(crop.top * meta.height);
   const width = Math.min(meta.width - left, Math.round(crop.width * meta.width));
   const height = Math.min(meta.height - top, Math.round(crop.height * meta.height));
 
+  // Light median denoise before color grading preserves skin grain while reducing high-ISO chroma noise
   const { data, info } = await sharp(src)
     .rotate()
     .extract({ left, top, width, height })
@@ -83,110 +78,103 @@ async function gradeCampaignPhoto({
       let g = data[idx + 1] / 255;
       let b = data[idx + 2] / 255;
 
-      if (mode === 'campaign-editorial') {
-        // 1. Continuous HSL selective color grading (like Lightroom HSL panel)
+      if (mode === 'hero-luminous' || mode === 'about-luminous') {
         let [h, s, l] = rgbToHsl(r, g, b);
 
-        // Smooth weight for purple/magenta gym lights (hue 255..338)
-        const purpleW =
-          smoothstep(245, 270, h) * (1 - smoothstep(328, 348, h));
-        // Smooth weight for yellow-green overhead cast (hue 45..165)
-        const yellowGreenW =
-          smoothstep(42, 62, h) * (1 - smoothstep(145, 175, h));
-        // Smooth weight for warm skin tones (hue 14..46)
-        const skinW =
-          smoothstep(10, 20, h) * (1 - smoothstep(42, 54, h)) * smoothstep(0.12, 0.25, s);
-        // Smooth weight for athletic crimson jersey (hue 345..360 or 0..14)
-        const redW =
-          (smoothstep(340, 355, h) + (1 - smoothstep(8, 18, h))) * smoothstep(0.25, 0.45, s);
+        // Neutralize gym purple/magenta neon smoothly into cool obsidian-cobalt
+        const purpleW = smoothstep(245, 270, h) * (1 - smoothstep(328, 348, h));
+        // Neutralize yellow-green fluorescent cast
+        const yellowGreenW = smoothstep(44, 64, h) * (1 - smoothstep(145, 175, h));
+        // Warm skin tone protection & clarity lift
+        const skinW = smoothstep(10, 20, h) * (1 - smoothstep(42, 54, h)) * smoothstep(0.12, 0.25, s);
+        // True athletic crimson jersey fidelity
+        const redW = (smoothstep(340, 355, h) + (1 - smoothstep(8, 18, h))) * smoothstep(0.28, 0.45, s);
 
-        // Eliminate purple/magenta gym neon smoothly -> shift to deep midnight cobalt & desaturate
         if (purpleW > 0.001) {
-          h = h * (1 - purpleW) + 218 * purpleW;
-          s *= 1 - purpleW * 0.72;
-          l *= 1 - purpleW * 0.42;
+          h = h * (1 - purpleW) + 216 * purpleW;
+          s *= 1 - purpleW * 0.78;
+          l *= 1 - purpleW * 0.45;
         }
-
-        // Neutralize yellow-green cast -> shift slightly cool/neutral
         if (yellowGreenW > 0.001) {
-          s *= 1 - yellowGreenW * 0.58;
-          l *= 1 - yellowGreenW * 0.14;
+          s *= 1 - yellowGreenW * 0.6;
+          l *= 1 - yellowGreenW * 0.12;
         }
-
-        // Refine skin tones: slightly cleaner warm bronze, zero yellow cast
         if (skinW > 0.001) {
-          h = h - skinW * 3.5; // shift away from yellow-green toward clean warm bronze
-          s = Math.min(1, s * (1 - skinW * 0.06));
-          l = Math.min(1, l * (1 + skinW * 0.04));
+          // Clean warm athletic skin with lifted midtones for luminous facial clarity
+          h = h - skinW * 3.8;
+          s = Math.min(1, s * (1 - skinW * 0.04));
+          l = Math.min(0.92, l * (1 + skinW * 0.11));
         }
-
-        // Refine crimson jersey: deep luxury campaign crimson
         if (redW > 0.001) {
-          s = Math.min(1, s * (1 - redW * 0.12));
-          l *= 1 - redW * 0.06;
+          // Rich, authentic campaign red accent
+          s = Math.min(1, s * (1 - redW * 0.04));
+          l = Math.min(0.85, l * (1 + redW * 0.05));
         }
 
         [r, g, b] = hslToRgb(h, s, l);
 
-        // 2. Split-toning: cool obsidian-cobalt shadows, crisp neutral-warm highlights
+        // Gentle shadow lift + cool midnight shadow tint (never crushes face or chest)
         const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-        const shadowW = 1 - smoothstep(0.05, 0.48, lum);
-        r = r * (1 - shadowW * 0.18) + shadowW * 0.014;
-        g = g * (1 - shadowW * 0.10) + shadowW * 0.026;
-        b = b * (1 + shadowW * 0.08) + shadowW * 0.052;
+        const shadowW = 1 - smoothstep(0.05, 0.42, lum);
+        r = r * (1 - shadowW * 0.12) + shadowW * 0.018;
+        g = g * (1 - shadowW * 0.06) + shadowW * 0.030;
+        b = b * (1 + shadowW * 0.06) + shadowW * 0.054;
 
-        // 3. Filmic S-curve for magazine contrast (preserves highlight & shadow detail)
+        // Controlled editorial S-curve + slight exposure lift on face zone
+        const faceDx = (nx - 0.50) / 0.24;
+        const faceDy = (ny - 0.26) / 0.22;
+        const faceLift = Math.exp(-(faceDx * faceDx + faceDy * faceDy)) * (mode === 'hero-luminous' ? 0.09 : 0.06);
+
+        const sCurve = (v) => {
+          const c = Math.max(0, Math.min(1, v));
+          return c * c * (3 - 2 * c) * 0.18 + c * 0.82;
+        };
+        r = sCurve(r * (1.05 + faceLift));
+        g = sCurve(g * (1.04 + faceLift));
+        b = sCurve(b * (1.04 + faceLift));
+
+        // Ultra-light optical edge falloff (keeps subject bright and crisp)
+        const vx = (nx - 0.5) * 1.35;
+        const vy = (ny - 0.44) * 1.35;
+        const vig = Math.max(0.68, 1 - (vx * vx + vy * vy) * 0.16);
+        r *= vig; g *= vig; b *= vig;
+      } else if (mode === 'physique-editorial') {
+        // IMG_7156: crisp shirtless physique editorial, suppress upper-right neon sign smoothly
+        let [h, s, l] = rgbToHsl(r, g, b);
+        const neonZone = smoothstep(0.68, 0.92, nx) * (1 - smoothstep(0.16, 0.44, ny));
+        const blueHue = smoothstep(185, 210, h) * (1 - smoothstep(245, 265, h));
+        const suppress = neonZone * (0.6 + blueHue * 0.4);
+        const skinW = smoothstep(10, 20, h) * (1 - smoothstep(42, 54, h));
+        h = h - skinW * 2.2;
+        l = Math.min(0.92, l * (1 + skinW * 0.06));
+        [r, g, b] = hslToRgb(h, s * (1 - suppress * 0.78), l * (1 - suppress * 0.88));
+
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        const sh = 1 - smoothstep(0.05, 0.42, lum);
+        r = r * (1 - sh * 0.12) + sh * 0.016;
+        g = g * (1 - sh * 0.06) + sh * 0.026;
+        b = b * (1 + sh * 0.06) + sh * 0.048;
+      } else if (mode === 'sleeveless-architectural') {
+        // IMG_5479: blue sleeveless training top against dark brick wall
+        let [h, s, l] = rgbToHsl(r, g, b);
+        const skinW = smoothstep(12, 22, h) * (1 - smoothstep(44, 56, h)) * smoothstep(0.12, 0.24, s);
+        const navyW = smoothstep(195, 215, h) * (1 - smoothstep(250, 270, h));
+        if (skinW > 0.001) {
+          h = h - skinW * 2.5;
+          l = Math.min(0.92, l * (1 + skinW * 0.08));
+        }
+        if (navyW > 0.001) {
+          s = Math.min(1, s * (1 + navyW * 0.14));
+        }
+        [r, g, b] = hslToRgb(h, s, l);
+
         const sCurve = (v) => {
           const c = Math.max(0, Math.min(1, v));
           return c * c * (3 - 2 * c) * 0.22 + c * 0.78;
         };
-        r = sCurve(r * 1.03);
-        g = sCurve(g * 1.02);
-        b = sCurve(b * 1.03);
-
-        // 4. Gentle natural optical vignette (wide, ultra-smooth, never touches subject edges)
-        const vx = (nx - 0.5) * 1.45;
-        const vy = (ny - 0.46) * 1.45;
-        const vig = Math.max(0.45, 1 - (vx * vx + vy * vy) * 0.28);
-        const bottomFade = smoothstep(0.82, 1.0, ny) * 0.45;
-        const f = vig * (1 - bottomFade);
-        r *= f;
-        g *= f;
-        b *= f;
-      } else if (mode === 'studio-portrait') {
-        // IMG_7156: smooth continuous grade, suppress blue neon on top-right smoothly
-        let [h, s, l] = rgbToHsl(r, g, b);
-        const blueNeonZone = smoothstep(0.66, 0.90, nx) * (1 - smoothstep(0.18, 0.45, ny));
-        const blueHue = smoothstep(185, 210, h) * (1 - smoothstep(245, 265, h));
-        const suppress = blueNeonZone * (0.55 + blueHue * 0.45);
-
-        // Warm natural skin balance
-        const skinW = smoothstep(10, 20, h) * (1 - smoothstep(42, 54, h));
-        h = h - skinW * 2.0;
-        [r, g, b] = hslToRgb(h, s * (1 - suppress * 0.7), l * (1 - suppress * 0.82));
-
-        // Cool midnight-slate shadows
-        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-        const sh = 1 - smoothstep(0.06, 0.45, lum);
-        r = r * (1 - sh * 0.16) + sh * 0.015;
-        g = g * (1 - sh * 0.08) + sh * 0.025;
-        b = b * (1 + sh * 0.08) + sh * 0.048;
-
-        // Soft wide edge vignette
-        const leftSoft = smoothstep(0.0, 0.18, nx);
-        const botSoft = 1 - smoothstep(0.84, 1.0, ny) * 0.5;
-        const k = (0.35 + 0.65 * leftSoft) * botSoft;
-        r *= k; g *= k; b *= k;
-      } else if (mode === 'mono-sculpt') {
-        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-        const c = Math.max(0, Math.min(1, (lum - 0.03) * 1.14));
-        const sc = c * c * (3 - 2 * c) * 0.38 + c * 0.62;
-        const dx = (nx - 0.5) * 1.5;
-        const dy = (ny - 0.48) * 1.5;
-        const vig = Math.max(0.32, 1 - (dx * dx + dy * dy) * 0.24);
-        r = sc * vig * 0.94;
-        g = sc * vig * 0.97;
-        b = sc * vig * 1.04;
+        r = sCurve(r * 1.06);
+        g = sCurve(g * 1.05);
+        b = sCurve(b * 1.06);
       }
 
       out[idx] = Math.max(0, Math.min(255, Math.round(r * 255)));
@@ -197,66 +185,64 @@ async function gradeCampaignPhoto({
   }
 
   const pipeline = sharp(out, { raw: { width: cw, height: ch, channels: 4 } })
-    .sharpen({ sigma: 0.75, m1: 0.6, m2: 1.4 });
+    .sharpen({ sigma: 0.85, m1: 0.75, m2: 1.55 });
 
-  await pipeline
-    .clone()
-    .resize({ width: Math.min(cw, desktopWidth), withoutEnlargement: true })
-    .webp({ quality: 96, effort: 5 })
-    .toFile(path.join(OUT_DIR, outDesktop));
-
-  const dMeta = await sharp(path.join(OUT_DIR, outDesktop)).metadata();
-  console.log(`SAVED ${outDesktop} (${dMeta.width}x${dMeta.height})`);
-
-  if (outMobile && mobileWidth) {
+  for (const target of outputs) {
+    const w = Math.min(cw, target.width);
+    const outPath = path.join(OUT_DIR, target.file);
     await pipeline
       .clone()
-      .resize({ width: Math.min(cw, mobileWidth), withoutEnlargement: true })
-      .webp({ quality: 95, effort: 5 })
-      .toFile(path.join(OUT_DIR, outMobile));
-    const mMeta = await sharp(path.join(OUT_DIR, outMobile)).metadata();
-    console.log(`SAVED ${outMobile} (${mMeta.width}x${mMeta.height})`);
+      .resize({ width: w, withoutEnlargement: true })
+      .webp({ quality: target.quality ?? 96, effort: 5 })
+      .toFile(outPath);
+    const m = await sharp(outPath).metadata();
+    const kb = (fs.statSync(outPath).size / 1024).toFixed(0);
+    console.log(`SAVED ${target.file} (${m.width}x${m.height}, ${kb} KB) from ${path.basename(src)}`);
   }
 }
 
-await gradeCampaignPhoto({
+// 1. HERO CAMPAIGN — IMG_3970.JPG (2867x3823) — Luminous V2 Enhancement + Responsive srcset
+await enhancePhoto({
   src: 'assets/coach-photos/2026_07_22_02_55_IMG_3970.JPG',
   crop: { left: 0.04, top: 0.08, width: 0.76, height: 0.54 },
-  outDesktop: 'hero-campaign-desktop.webp',
-  outMobile: 'hero-campaign-mobile.webp',
-  desktopWidth: 2178,
-  mobileWidth: 1120,
-  mode: 'campaign-editorial',
+  mode: 'hero-luminous',
+  outputs: [
+    { file: 'hero-campaign-desktop.webp', width: 2178, quality: 96 },
+    { file: 'hero-campaign-1440.webp', width: 1440, quality: 95 },
+    { file: 'hero-campaign-mobile.webp', width: 960, quality: 95 },
+  ],
 });
 
-await gradeCampaignPhoto({
+// 2. ABOUT PRIMARY EDITORIAL — IMG_3972.JPG (2636x3657)
+await enhancePhoto({
   src: 'assets/coach-photos/2026_07_22_02_56_IMG_3972.JPG',
   crop: { left: 0.0, top: 0.05, width: 0.78, height: 0.58 },
-  outDesktop: 'about-editorial-desktop.webp',
-  outMobile: 'about-editorial-mobile.webp',
-  desktopWidth: 2056,
-  mobileWidth: 1080,
-  mode: 'campaign-editorial',
+  mode: 'about-luminous',
+  outputs: [
+    { file: 'about-editorial-desktop.webp', width: 2056, quality: 96 },
+    { file: 'about-editorial-mobile.webp', width: 1080, quality: 95 },
+  ],
 });
 
-await gradeCampaignPhoto({
+// 3. SUPPORTING PHYSIQUE EDITORIAL — IMG_7156.JPG (1241x1983, shirtless, NOT hero)
+await enhancePhoto({
   src: 'assets/coach-photos/2025_08_08_06_26_IMG_7156.JPG',
   crop: { left: 0.22, top: 0.02, width: 0.74, height: 0.78 },
-  outDesktop: 'coaching-portrait-desktop.webp',
-  outMobile: null,
-  desktopWidth: 918,
-  mobileWidth: null,
-  mode: 'studio-portrait',
+  mode: 'physique-editorial',
+  outputs: [
+    { file: 'coaching-portrait-desktop.webp', width: 918, quality: 96 },
+  ],
 });
 
-await gradeCampaignPhoto({
-  src: 'assets/coach-photos/2025_12_19_07_53_IMG_9934.JPG',
-  crop: { left: 0.0, top: 0.06, width: 1.0, height: 0.78 },
-  outDesktop: 'discipline-mono.webp',
-  outMobile: null,
-  desktopWidth: 1182,
-  mobileWidth: null,
-  mode: 'mono-sculpt',
+// 4. SUPPORTING SLEEVELESS ATHLETIC — IMG_5479.JPG (2587x3275, blue sleeveless top)
+await enhancePhoto({
+  src: 'assets/coach-photos/2026_08_19_02_05_IMG_5479.JPG',
+  crop: { left: 0.16, top: 0.22, width: 0.80, height: 0.76 },
+  mode: 'sleeveless-architectural',
+  outputs: [
+    { file: 'coach-sleeveless-desktop.webp', width: 1600, quality: 96 },
+    { file: 'coach-sleeveless-mobile.webp', width: 900, quality: 95 },
+  ],
 });
 
-console.log('CONTINUOUS EDITORIAL GRADE COMPLETE.');
+console.log('V2 STUDIO PHOTO ENHANCEMENT COMPLETE.');
