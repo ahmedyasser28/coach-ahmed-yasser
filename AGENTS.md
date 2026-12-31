@@ -57,3 +57,14 @@ These are permanent project requirements. Follow them in every subsequent task.
 - Keep every deployed individual file strictly under **25 MB** (target **5–15 MB** per optimized 1080p video, <20 MB safety margin).
 - Load videos lazily on viewport intersection, pause offscreen videos, avoid downloading desktop and mobile video variants simultaneously, and provide crisp poster frames.
 - Remove any runtime dependency on local Windows absolute paths and ensure case-sensitive filenames.
+
+## 7. Permanent Future Development & Release Workflow
+- Preserve all approved stable releases and Git tags (`stable-v1-approved`, `v1.0.0`).
+- Always create a recoverable checkpoint before major changes.
+- Implement experimental or visual changes on separate Git branches (never directly on `main`).
+- Test all changes locally (`npm run typecheck`, `npm run build`, and visual verification) before publishing.
+- Never automatically push unapproved experimental changes to `main`.
+- Merge approved changes into `main` only after explicit owner approval, then push approved updates to GitHub (which triggers automatic Cloudflare Pages deployments once connected).
+- Maintain full compatibility with Cloudflare Pages Free static hosting (zero paid infrastructure without explicit owner approval).
+- Preserve all original raw media files locally under `assets/` and deploy only optimized production assets in `public/`.
+- Never force-push or destructively reset approved Git history.
