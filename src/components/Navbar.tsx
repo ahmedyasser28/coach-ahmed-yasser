@@ -25,7 +25,7 @@ export function Navbar({
   const ArrowIcon = isRtl ? ArrowUpLeft : ArrowUpRight;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -41,9 +41,9 @@ export function Navbar({
   }, [mobileOpen]);
 
   const navItems = [
-    { href: '#about', label: content.about },
     { href: '#coaching', label: content.coaching },
     { href: '#transformations', label: content.transformations },
+    { href: '#about', label: content.about },
     { href: '#faq', label: content.faq },
   ];
 
@@ -53,29 +53,29 @@ export function Navbar({
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
         scrolled || mobileOpen
-          ? 'bg-[#090B0E]/92 backdrop-blur-md border-b border-white/10'
-          : 'bg-gradient-to-b from-[#090B0E]/85 via-[#090B0E]/40 to-transparent border-b border-transparent'
+          ? 'bg-[#090B0E]/94 backdrop-blur-md border-b border-white/10'
+          : 'bg-gradient-to-b from-[#090B0E]/80 via-[#090B0E]/30 to-transparent border-b border-transparent'
       }`}
     >
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-12">
+      <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-14">
         <a
           href="#top"
-          className="inline-flex items-center shrink-0 focus-visible:outline-offset-4"
+          className="inline-flex items-center shrink-0"
           aria-label={locale === 'ar' ? 'كوتش أحمد ياسر - الرئيسية' : 'Coach Ahmed Yasser - Home'}
         >
           <AyLogo size="sm" />
         </a>
 
-        {/* Desktop navigation */}
+        {/* Desktop navigation — fixed chrome height, no wrapping */}
         <nav
           aria-label={locale === 'ar' ? 'التنقل الرئيسي' : 'Primary navigation'}
-          className="hidden lg:flex items-center gap-8"
+          className="hidden lg:flex items-center gap-9"
         >
           {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="text-sm font-medium text-[#EEECE6]/78 hover:text-[#EEECE6] transition-colors whitespace-nowrap"
+              className="text-[13px] font-medium text-[#EEECE6]/80 hover:text-white transition-colors whitespace-nowrap"
             >
               {item.label}
             </a>
@@ -91,8 +91,8 @@ export function Navbar({
             aria-pressed={audioOn}
             className={`inline-flex h-10 w-10 items-center justify-center border transition-colors cursor-pointer ${
               audioOn
-                ? 'border-[#345DDF] text-[#EEECE6] bg-[#345DDF]/15'
-                : 'border-white/15 text-[#929BA5] hover:text-[#EEECE6] hover:border-white/30'
+                ? 'border-[#345DDF] text-white bg-[#345DDF]/20'
+                : 'border-white/15 text-[#9CA5B0] hover:text-white hover:border-white/35'
             }`}
           >
             {audioOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
@@ -102,7 +102,7 @@ export function Navbar({
             type="button"
             onClick={onToggleLocale}
             aria-label={content.langSwitchLabel}
-            className="inline-flex h-10 items-center justify-center border border-white/15 px-3.5 text-xs font-semibold tracking-wider text-[#EEECE6] hover:border-[#345DDF] hover:bg-white/5 transition-colors cursor-pointer"
+            className="inline-flex h-10 items-center justify-center border border-white/20 px-4 text-xs font-semibold text-[#EEECE6] hover:border-white hover:bg-white/5 transition-colors cursor-pointer whitespace-nowrap"
           >
             {content.langSwitchText}
           </button>
@@ -111,20 +111,20 @@ export function Navbar({
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex h-10 items-center gap-2 bg-[#345DDF] px-5 text-sm font-semibold text-white hover:bg-[#446cf0] transition-colors whitespace-nowrap"
+            className="inline-flex h-10 items-center gap-2 bg-[#F2EFE9] px-5 text-xs font-bold text-[#090B0E] hover:bg-[#345DDF] hover:text-white transition-colors whitespace-nowrap"
           >
             <span>{content.cta}</span>
-            <ArrowIcon className="h-4 w-4" />
+            <ArrowIcon className="h-3.5 w-3.5" />
           </a>
         </div>
 
         {/* Mobile controls */}
-        <div className="flex lg:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onToggleLocale}
             aria-label={content.langSwitchLabel}
-            className="inline-flex h-9 items-center justify-center border border-white/15 px-3 text-xs font-semibold text-[#EEECE6] hover:border-[#345DDF] cursor-pointer"
+            className="inline-flex h-9 items-center justify-center border border-white/20 px-3 text-xs font-semibold text-[#EEECE6] cursor-pointer"
           >
             {content.langSwitchText}
           </button>
@@ -136,8 +136,8 @@ export function Navbar({
             aria-pressed={audioOn}
             className={`inline-flex h-9 w-9 items-center justify-center border cursor-pointer ${
               audioOn
-                ? 'border-[#345DDF] text-[#EEECE6] bg-[#345DDF]/15'
-                : 'border-white/15 text-[#929BA5]'
+                ? 'border-[#345DDF] text-white bg-[#345DDF]/20'
+                : 'border-white/20 text-[#9CA5B0]'
             }`}
           >
             {audioOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
@@ -149,7 +149,7 @@ export function Navbar({
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? content.closeMenu : content.openMenu}
-            className="inline-flex h-9 w-9 items-center justify-center border border-white/15 text-[#EEECE6] cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center border border-white/20 text-[#EEECE6] cursor-pointer"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -164,7 +164,7 @@ export function Navbar({
         >
           <nav
             aria-label={locale === 'ar' ? 'قائمة الموبايل' : 'Mobile navigation'}
-            className="flex flex-col divide-y divide-white/8"
+            className="flex flex-col divide-y divide-white/10"
           >
             {navItems.map((item) => (
               <a
@@ -182,7 +182,7 @@ export function Navbar({
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setMobileOpen(false)}
-            className="mt-6 flex h-12 w-full items-center justify-center gap-2 bg-[#345DDF] px-6 text-sm font-semibold text-white hover:bg-[#446cf0]"
+            className="mt-6 flex h-12 w-full items-center justify-center gap-2 bg-[#F2EFE9] px-6 text-sm font-bold text-[#090B0E] hover:bg-[#345DDF] hover:text-white"
           >
             <span>{content.cta}</span>
             <ArrowIcon className="h-4 w-4" />

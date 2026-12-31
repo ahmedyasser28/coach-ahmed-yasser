@@ -1,56 +1,51 @@
 @import "tailwindcss";
 
 @theme {
-  /* Color System: Cinematic Athletic Luxury */
+  /* Architectural Athletic Palette */
   --color-obsidian: #090b0e;
-  --color-surface: #0f141b;
-  --color-surface-elevated: #141b24;
-  --color-midnight: #18232e;
+  --color-midnight: #101722;
+  --color-slate-deep: #18232e;
+  --color-bone: #f2efe9;
+  --color-stone: #e6e1d7;
   --color-cobalt: #345ddf;
   --color-cobalt-bright: #4f77f5;
-  --color-titanium: #929ba5;
-  --color-bone: #eeece6;
-  --color-hairline: rgba(238, 236, 230, 0.12);
-  --color-hairline-strong: rgba(238, 236, 230, 0.22);
+  --color-titanium: #6e7782;
 
-  /* Typography — independent premium EN & AR pairing */
-  --font-display: "Archivo", "Alexandria", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  /* Typography */
+  --font-display: "Syne", "Alexandria", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   --font-arabic-display: "Alexandria", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   --font-arabic: "IBM Plex Sans Arabic", "Alexandria", ui-sans-serif, system-ui, sans-serif;
-
-  /* Easing */
-  --ease-cinematic: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
 :root {
-  color-scheme: dark;
-  --bg-page: #090b0e;
-  --bg-surface: #0f141b;
-  --bg-midnight: #18232e;
-  --text-primary: #eeece6;
-  --text-muted: #929ba5;
+  --bg-obsidian: #090b0e;
+  --bg-midnight: #101722;
+  --bg-bone: #f2efe9;
+  --bg-stone: #e6e1d7;
+  --ink-dark: #0d1117;
+  --ink-muted-dark: #525b66;
+  --ink-light: #f2efe9;
+  --ink-muted-light: #9ca5b0;
   --accent-cobalt: #345ddf;
-  --border-subtle: rgba(238, 236, 230, 0.1);
-  --border-strong: rgba(238, 236, 230, 0.2);
 }
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--bg-page);
-  color: var(--text-primary);
+  background-color: var(--bg-bone);
+  color: var(--ink-dark);
   font-family: var(--font-sans);
   overflow-x: clip;
 }
 
 body {
-  background-color: var(--bg-page);
-  color: var(--text-primary);
+  background-color: var(--bg-bone);
+  color: var(--ink-dark);
   overflow-x: clip;
   min-height: 100svh;
 }
 
-/* Arabic typography tuning — independent family, zero Latin letter-spacing */
+/* Independent Arabic Typography — zero Latin letter-spacing, balanced line height */
 html[lang="ar"] body {
   font-family: var(--font-arabic);
 }
@@ -65,64 +60,18 @@ html[lang="ar"] h4 {
 }
 
 html[lang="ar"] .tracking-eyebrow {
-  letter-spacing: 0.02em !important;
+  letter-spacing: 0.01em !important;
+}
+
+/* Tabular figures for structural indices */
+.tabular-num {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Accessible focus ring */
 :focus-visible {
-  outline: 2px solid #4f77f5;
+  outline: 2px solid #345ddf;
   outline-offset: 3px;
-}
-
-/* Subtle architectural grain (very restrained, pure CSS SVG noise) */
-.film-grain {
-  background-image: radial-gradient(rgba(238, 236, 230, 0.035) 1px, transparent 0);
-  background-size: 28px 28px;
-}
-
-/* Clean custom range slider styling for Before/After comparison */
-input[type="range"].comparison-range {
-  -webkit-appearance: none;
-  appearance: none;
-  background: transparent;
-  cursor: ew-resize;
-}
-
-input[type="range"].comparison-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 44px;
-  height: 100%;
-  background: transparent;
-  border: none;
-}
-
-input[type="range"].comparison-range::-moz-range-thumb {
-  width: 44px;
-  height: 100%;
-  background: transparent;
-  border: none;
-}
-
-/* Masked portrait blending into obsidian background */
-.portrait-vignette-desktop {
-  mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 80%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 12%, black 80%, transparent 100%);
-}
-
-/* Respect reduced motion globally */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
 }
 
 /* Skip to content link */
@@ -141,4 +90,19 @@ input[type="range"].comparison-range::-moz-range-thumb {
 
 .skip-link:focus {
   top: 16px;
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

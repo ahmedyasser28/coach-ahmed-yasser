@@ -7,43 +7,42 @@ interface BrandStatementProps {
 
 export function BrandStatement({ content }: BrandStatementProps) {
   return (
-    <section className="relative overflow-hidden border-t border-white/10 bg-[#090B0E] py-32 sm:py-44">
-      {/* Full-width authentic atmospheric photo */}
+    <section className="relative overflow-hidden bg-[#090B0E] py-32 sm:py-44">
+      {/* Atmospheric gym photograph (IMG_5479) with scroll parallax */}
       <img
-        src="/images/coach/statement-brick.webp"
+        src="/images/coach/hero-athletic.webp"
         alt={content.bgAlt}
-        width={1800}
-        height={2225}
+        width={1920}
+        height={2372}
         loading="lazy"
-        className="statement-parallax pointer-events-none absolute inset-0 h-[120%] -top-[10%] w-full object-cover object-[50%_30%] opacity-55"
+        className="statement-parallax pointer-events-none absolute inset-0 h-[120%] -top-[10%] w-full object-cover object-[64%_28%] opacity-55"
       />
 
-      {/* Cinematic obsidian & subtle cobalt scrim */}
+      {/* Directional vignette protecting foreground typography */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'linear-gradient(180deg, rgba(9,11,14,0.88) 0%, rgba(9,11,14,0.42) 48%, rgba(9,11,14,0.92) 100%)',
+            'linear-gradient(180deg, rgba(9,11,14,0.86) 0%, rgba(9,11,14,0.45) 50%, rgba(9,11,14,0.92) 100%)',
         }}
       />
 
-      {/* Subtle oversized AY watermark */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.06]"
       >
-        <AyMarkSvg className="w-[460px] max-w-[80vw] h-auto" accent={false} />
+        <AyMarkSvg className="w-[440px] max-w-[78vw] h-auto" accent={false} />
       </div>
 
       <div className="relative z-10 mx-auto max-w-5xl px-5 text-center sm:px-8 reveal-up">
-        <p className="tracking-eyebrow text-xs font-semibold tracking-[0.28em] text-[#4F77F5] uppercase">
+        <p className="tracking-eyebrow text-xs font-semibold tracking-[0.26em] text-[#7DA0FF] uppercase">
           {content.eyebrow}
         </p>
-        <h2 className="mt-5 font-display text-[clamp(2.8rem,7.2vw,6.2rem)] font-extrabold leading-[0.94] text-[#EEECE6] uppercase">
+        <h2 className="mt-5 font-display text-[clamp(2.6rem,6.4vw,5.4rem)] font-extrabold leading-[1.02] text-[#F2EFE9]">
           {content.headline}
         </h2>
-        <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#EEECE6]/78 sm:text-lg">
+        <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-[#F2EFE9]/82 sm:text-lg">
           {content.subcopy}
         </p>
       </div>

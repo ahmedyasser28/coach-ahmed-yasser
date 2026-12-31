@@ -35,28 +35,16 @@ export interface SiteContent {
     headline: string;
     intro: string;
     illustrativeNote: string;
-    tabs: {
-      training: {
-        label: string;
-        title: string;
-        description: string;
-        rows: Array<{ label: string; detail: string; note: string }>;
-      };
-      nutrition: {
-        label: string;
-        title: string;
-        description: string;
-        rows: Array<{ label: string; detail: string; note: string }>;
-      };
-      checkin: {
-        label: string;
-        title: string;
-        description: string;
-        messages: Array<{ role: 'coach' | 'process'; label: string; text: string }>;
-      };
-    };
-    pillarsTitle: string;
-    pillars: Array<{ num: string; title: string; detail: string }>;
+    steps: Array<{
+      id: 'training' | 'nutrition' | 'checkin' | 'support';
+      num: string;
+      title: string;
+      problem: string;
+      solution: string;
+      previewTitle: string;
+      previewBadge: string;
+      previewRows: Array<{ label: string; detail: string; status: string }>;
+    }>;
     cta: string;
   };
   transformations: {
@@ -65,7 +53,6 @@ export interface SiteContent {
     intro: string;
     beforeLabel: string;
     afterLabel: string;
-    dragHint: string;
     frontView: string;
     backView: string;
     viewOriginal: string;
@@ -155,147 +142,95 @@ export const CONTENT: Record<Locale, SiteContent> = {
       coachIdentity: 'Coach Ahmed Yasser · 4 years of coaching experience',
       primaryCta: 'Start Your Coaching Journey',
       secondaryCta: 'See Real Results',
-      portraitAlt: 'Coach Ahmed Yasser in a fitted olive athletic shirt, confident online coaching portrait',
+      portraitAlt:
+        'Coach Ahmed Yasser in a fitted olive athletic shirt, confident online coaching portrait',
       quickFocus: ['Custom Training Plan', 'Tailored Nutrition', 'Ongoing Accountability'],
     },
     experience: {
-      eyebrow: 'THE ONLINE COACHING EXPERIENCE',
+      eyebrow: 'BUILT AROUND YOU',
       headline: 'REAL COACHING. NOT A GENERIC PDF.',
       intro:
-        'Online coaching with Ahmed is an ongoing relationship built around you. Every plan adapts as your strength, schedule, and body change — with direct human guidance rather than templates.',
+        'Most people stall because they train without a clear plan, guess their food, and have no one checking their progress. Online coaching with Ahmed fixes all three.',
       illustrativeNote:
-        'Illustrative coaching workflow preview — delivered remotely through structured plans and direct WhatsApp communication (no separate app required).',
-      tabs: {
-        training: {
-          label: 'Training Structure',
-          title: 'Personalized Training Programming',
-          description:
-            'Built around your training experience, available equipment, gym or home setup, and weekly schedule.',
-          rows: [
-            {
-              label: 'Split & Volume',
-              detail: 'Structured around your recovery and goals',
-              note: 'Adapted over time',
-            },
-            {
-              label: 'Exercise Selection',
-              detail: 'Matched to your body mechanics & equipment',
-              note: 'With technique guidance',
-            },
-            {
-              label: 'Progression Targets',
-              detail: 'Clear focus so every session has purpose',
-              note: 'Tracked continuously',
-            },
-          ],
-        },
-        nutrition: {
-          label: 'Nutrition Framework',
-          title: 'Individualized Nutrition Strategy',
-          description:
-            'Practical, sustainable eating built around foods you actually enjoy, your daily routine, and your goal.',
-          rows: [
-            {
-              label: 'Daily Structure',
-              detail: 'Calorie & macro approach tailored to you',
-              note: 'No extreme crash diets',
-            },
-            {
-              label: 'Meal Flexibility',
-              detail: 'Practical options that fit work and family life',
-              note: 'Updated as you progress',
-            },
-            {
-              label: 'Consistency Habits',
-              detail: 'Hydration, sleep, and lifestyle alignment',
-              note: 'Supported directly',
-            },
-          ],
-        },
-        checkin: {
-          label: 'Check-ins & Support',
-          title: 'Ongoing Communication & Adjustments',
-          description:
-            'You are never left guessing after week one. Progress is reviewed and adjusted directly with Coach Ahmed.',
-          messages: [
-            {
-              role: 'process',
-              label: 'Progress Review',
-              text: 'Share photos, performance notes, energy levels, and any schedule changes directly with Ahmed.',
-            },
-            {
-              role: 'coach',
-              label: 'Coach Feedback',
-              text: 'Receive direct feedback, form notes, and clear adjustments to keep moving forward without plateaus.',
-            },
-            {
-              role: 'process',
-              label: 'Direct Access',
-              text: 'Stay connected through WhatsApp communication and coaching calls whenever guidance is needed.',
-            },
-          ],
-        },
-      },
-      pillarsTitle: 'Everything included in your remote coaching experience',
-      pillars: [
+        'Illustrative coaching workflow preview — delivered remotely via tailored plans, direct WhatsApp communication, and coaching calls (no separate proprietary app).',
+      steps: [
         {
+          id: 'training',
           num: '01',
-          title: 'Personalized Training Programs',
-          detail: 'Structured workouts designed specifically for your level, goals, and equipment.',
+          title: 'Personalized Training Programming',
+          problem: 'Training without a clear structure leads to wasted sessions and plateaus.',
+          solution:
+            'Every workout is built around your experience, recovery, available gym or home equipment, and weekly schedule.',
+          previewTitle: 'Weekly Training Structure',
+          previewBadge: 'Training Plan Preview',
+          previewRows: [
+            { label: 'Split & Volume', detail: 'Matched to your recovery & days/week', status: 'Tailored' },
+            { label: 'Exercise Selection', detail: 'Built for your body & equipment', status: 'Form Guided' },
+            { label: 'Weekly Progression', detail: 'Clear performance focus every session', status: 'Tracked' },
+          ],
         },
         {
+          id: 'nutrition',
           num: '02',
-          title: 'Individualized Nutrition Plans',
-          detail: 'Practical nutrition built around your preferences and routine — not rigid starvation rules.',
+          title: 'Practical Nutrition Planning',
+          problem: 'Extreme crash diets fail the moment real life gets busy.',
+          solution:
+            'Your nutrition fits foods you actually enjoy, your work schedule, and your goal — sustainable week after week.',
+          previewTitle: 'Flexible Nutrition Framework',
+          previewBadge: 'Nutrition Preview',
+          previewRows: [
+            { label: 'Daily Targets', detail: 'Calorie & macro structure aligned to your goal', status: 'Calibrated' },
+            { label: 'Meal Swaps', detail: 'Practical options for work and family meals', status: 'Flexible' },
+            { label: 'Recovery Habits', detail: 'Hydration, sleep & daily routine alignment', status: 'Supported' },
+          ],
         },
         {
+          id: 'checkin',
           num: '03',
-          title: 'Ongoing Progress Monitoring',
-          detail: 'Your physique, strength, and habits are monitored continuously so nothing is left to chance.',
+          title: 'Progress Monitoring & Adjustments',
+          problem: 'Copy-paste plans stop working the moment your body adapts.',
+          solution:
+            'Through regular check-ins and ongoing monitoring, your training and nutrition evolve before you ever hit a wall.',
+          previewTitle: 'Check-In & Adjustment Loop',
+          previewBadge: 'Progress Review',
+          previewRows: [
+            { label: 'Visual & Lift Review', detail: 'Photos, workout logs, and energy reviewed', status: 'Ongoing' },
+            { label: 'Plateau Prevention', detail: 'Training & calorie tweaks made on time', status: 'Adaptive' },
+            { label: 'Clear Next Step', detail: 'You always know what changes and why', status: 'Transparent' },
+          ],
         },
         {
+          id: 'support',
           num: '04',
-          title: 'Regular Check-ins',
-          detail: 'Structured reviews keep momentum high and uncover what needs attention early.',
-        },
-        {
-          num: '05',
-          title: 'Training & Nutrition Adjustments',
-          detail: 'As your body adapts, your program evolves so progress stays consistent.',
-        },
-        {
-          num: '06',
-          title: 'Direct WhatsApp Communication',
-          detail: 'Message Ahmed directly for questions, clarification, and practical day-to-day support.',
-        },
-        {
-          num: '07',
-          title: 'Coaching Calls',
-          detail: 'Direct conversations when deeper clarity, planning, or mindset resets matter most.',
-        },
-        {
-          num: '08',
-          title: 'Accountability & Ongoing Guidance',
-          detail: 'Steady structure and honest feedback that help you stay consistent long term.',
+          title: 'Direct WhatsApp & Coaching Calls',
+          problem: 'Lack of accountability makes consistency fragile when motivation dips.',
+          solution:
+            'Message Coach Ahmed directly on WhatsApp and hop on coaching calls whenever deeper guidance or clarity is needed.',
+          previewTitle: 'Direct Coach Access',
+          previewBadge: 'WhatsApp & Calls',
+          previewRows: [
+            { label: 'Direct WhatsApp', detail: 'Questions, form notes & daily guidance', status: '1-on-1' },
+            { label: 'Coaching Calls', detail: 'Real conversations for strategy & focus', status: 'Included' },
+            { label: 'Accountability', detail: 'A real coach following your progress', status: 'Consistent' },
+          ],
         },
       ],
-      cta: 'Ask About Coaching on WhatsApp',
+      cta: 'Start Your Coaching Journey',
     },
     transformations: {
       eyebrow: 'REAL CLIENT RESULTS',
-      headline: 'TRANSFORMATIONS BUILT THROUGH CONSISTENCY.',
+      headline: 'RESULTS BUILT ON STRUCTURE.',
       intro:
-        'Genuine before-and-after results from Coach Ahmed Yasser’s supplied client archive. Drag the slider to compare progress directly.',
+        'Genuine before-and-after results from Coach Ahmed Yasser’s supplied client archive — shown side by side without alteration.',
       beforeLabel: 'BEFORE',
       afterLabel: 'AFTER',
-      dragHint: 'Drag or use arrow keys to compare',
-      frontView: 'Front / Primary',
+      frontView: 'Front View',
       backView: 'Back View',
-      viewOriginal: 'Expand Full Image',
+      viewOriginal: 'View Full Original',
       closeModal: 'Close preview',
       sourceNote:
         'Only figures and timelines explicitly shown on the original supplied images are displayed. No results are exaggerated or altered.',
-      ctaHeading: 'Ready to start your own progress?',
+      ctaHeading: 'Ready to build your own transformation?',
       cta: 'Start Your Journey on WhatsApp',
     },
     about: {
@@ -303,98 +238,98 @@ export const CONTENT: Record<Locale, SiteContent> = {
       headline: 'FOUR YEARS OF HANDS-ON COACHING.',
       lead: 'I’m Ahmed Yasser — an online fitness coach focused on clear structure, sustainable habits, and real personal attention.',
       paragraphs: [
-        'Over the past four years in fitness and coaching, I’ve seen one truth repeat again and again: lasting results rarely come from extreme routines or copied programs. They come from a plan built for your actual life, backed by consistent feedback.',
-        'Whether you are stepping into the gym for the first time or looking to break past a plateau, you work directly with me. We align your training, nutrition, and daily consistency so you always know what to do next and why.',
+        'Over four years in fitness and coaching, one pattern has never changed: lasting results don’t come from random workouts or copied diets. They come from a plan built around your actual life, backed by honest feedback.',
+        'Whether you’re starting from scratch or pushing past a plateau, you work directly with me. We align your training, nutrition, and accountability so every week moves you forward.',
       ],
       facts: [
-        { value: '4 YRS', label: 'Experience in Fitness & Coaching' },
-        { value: '1-ON-1', label: 'Direct Remote Guidance' },
-        { value: 'GLOBAL', label: 'Coach With Ahmed From Anywhere' },
+        { value: '4 YRS', label: 'Coaching Experience' },
+        { value: '1-ON-1', label: 'Direct Personal Guidance' },
+        { value: 'REMOTE', label: 'Coach From Anywhere' },
       ],
       primaryPhotoAlt: 'Portrait of Coach Ahmed Yasser in the gym showing athletic conditioning',
       secondaryPhotoAlt: 'Monochrome back pose of Coach Ahmed Yasser',
-      cta: 'Talk Directly With Ahmed',
+      cta: 'Message Ahmed on WhatsApp',
     },
     process: {
       eyebrow: 'HOW IT WORKS',
-      headline: 'FOUR CLEAR STEPS TO GET STARTED.',
+      headline: 'FOUR STEPS FROM DAY ONE TO REAL PROGRESS.',
       steps: [
         {
           num: '01',
           title: 'Connect',
           description:
-            'Contact Ahmed directly on WhatsApp and let him know you’re ready to learn more about getting started.',
+            'Send a direct message on WhatsApp to start the conversation with Coach Ahmed.',
         },
         {
           num: '02',
           title: 'Assess',
           description:
-            'Discuss your goals, current experience, lifestyle, schedule, and individual needs so the plan starts from reality.',
+            'Share your goals, training history, schedule, and lifestyle so your plan starts from reality.',
         },
         {
           num: '03',
           title: 'Personalize',
           description:
-            'Receive a training and nutrition strategy built specifically around those needs and your environment.',
+            'Receive your customized training program and flexible nutrition strategy built around you.',
         },
         {
           num: '04',
           title: 'Progress',
           description:
-            'Follow your plan with ongoing monitoring, direct communication, check-ins, and timely adjustments.',
+            'Execute with ongoing monitoring, check-ins, direct WhatsApp support, and smart adjustments.',
         },
       ],
       cta: 'Start Step 01 on WhatsApp',
     },
     statement: {
-      eyebrow: 'MINDSET & DISCIPLINE',
-      headline: 'BECOME YOUR OWN STANDARD.',
+      eyebrow: 'MINDSET & CONSISTENCY',
+      headline: 'REAL COACHING. REAL PROGRESS.',
       subcopy:
-        'Controlled effort. Honest structure. Guidance that meets you where you are and moves you forward.',
+        'When the plan fits your life and your coach actually watches your progress, consistency stops being a struggle.',
       bgAlt: 'Coach Ahmed Yasser standing against a dark brick gym wall under subtle cobalt lighting',
     },
     faq: {
       eyebrow: 'FREQUENTLY ASKED QUESTIONS',
-      headline: 'EVERYTHING YOU NEED TO KNOW.',
+      headline: 'CLEAR ANSWERS BEFORE YOU START.',
       items: [
         {
           q: 'How does online coaching work?',
-          a: 'Once you connect with Ahmed on WhatsApp, you discuss your goals, lifestyle, and current level. From there, you receive a personalized training and nutrition plan tailored to you, followed by ongoing progress monitoring, check-ins, adjustments, and direct communication.',
+          a: 'Once you message Ahmed on WhatsApp, you discuss your goals, lifestyle, and experience level. You then receive a personalized training and nutrition plan, followed by ongoing monitoring, check-ins, adjustments, and direct communication.',
         },
         {
           q: 'Can beginners join?',
-          a: 'Yes. Coaching is personalized to your starting point. If you are new to training or nutrition, your program is structured to build proper technique, confidence, and consistent habits step by step.',
+          a: 'Yes. Everything is built around your starting point. If you are new to training or nutrition, your plan focuses on proper technique, manageable habits, and steady progression.',
         },
         {
           q: 'How are training and nutrition personalized?',
-          a: 'Every plan is built around your goals, training experience, available equipment, daily schedule, and food preferences rather than copying a generic template.',
+          a: 'Every plan is built around your goals, training experience, available gym or home equipment, daily schedule, and food preferences — never copied from a template.',
         },
         {
           q: 'How is progress monitored?',
-          a: 'Progress is tracked continuously through regular check-ins, updates on your training performance, and visual progress reviews so adjustments can be made whenever your body adapts.',
+          a: 'Your physique, workout performance, and habits are reviewed through regular check-ins so your training and nutrition can be adjusted whenever your body adapts.',
         },
         {
           q: 'How does communication work?',
-          a: 'You communicate directly with Coach Ahmed through WhatsApp, along with coaching calls when helpful for guidance, planning, and accountability.',
+          a: 'You communicate directly with Coach Ahmed via WhatsApp, supported by coaching calls whenever deeper clarity or planning helps.',
         },
         {
           q: 'How do I get started?',
-          a: 'Simply tap any WhatsApp button on this site to send a direct message to Ahmed and begin the conversation.',
+          a: 'Tap any WhatsApp button on this page to message Ahmed directly and start.',
         },
         {
           q: 'How much does coaching cost?',
-          a: 'Coaching details and pricing are shared directly on WhatsApp after discussing your goals and the level of support you are looking for.',
+          a: 'Coaching details and pricing are shared directly on WhatsApp after discussing your goals and needs.',
         },
       ],
       bottomNote: 'Have another question before starting?',
       bottomCta: 'Message Ahmed on WhatsApp',
     },
     finalCta: {
-      eyebrow: 'START NOW',
-      headline: 'YOUR NEXT LEVEL STARTS HERE.',
+      eyebrow: 'YOUR TRANSFORMATION STARTS HERE',
+      headline: 'READY TO TRAIN WITH A REAL PLAN?',
       subcopy:
-        'Personalized online training, practical nutrition, and direct ongoing support — starting with one simple WhatsApp message.',
-      cta: 'Start Coaching on WhatsApp',
+        'Personalized training, practical nutrition, and direct ongoing support — starting with one simple WhatsApp message.',
+      cta: 'Start Your Coaching Journey',
       phoneHint: 'Direct WhatsApp',
     },
     footer: {
@@ -415,7 +350,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
     seo: {
       title: 'كوتش أحمد ياسر | أونلاين كوتشينج وتمرين وتغذية',
       description:
-        'أونلاين كوتشينج مخصص بالكامل مع كوتش أحمد ياسر. خطة تدريب وتغذية على مقاسك، متابعة مستمرة، وتواصل مباشر عبر واتساب من أي مكان.',
+        'أونلاين كوتشينج مخصص بالكامل مع كوتش أحمد ياسر. برنامج تمرين وتغذية معمول ليك، متابعة مستمرة، وتواصل مباشر على واتساب.',
     },
     skipToContent: 'تخطي إلى المحتوى الرئيسي',
     nav: {
@@ -423,7 +358,7 @@ export const CONTENT: Record<Locale, SiteContent> = {
       coaching: 'الأونلاين كوتشينج',
       transformations: 'نتائج المتدربين',
       faq: 'الأسئلة الشائعة',
-      cta: 'ابدأ التدريب',
+      cta: 'ابدأ معايا',
       soundOn: 'كتم الصوت المحيطي',
       soundOff: 'تشغيل الصوت المحيطي',
       openMenu: 'فتح القائمة',
@@ -444,236 +379,183 @@ export const CONTENT: Record<Locale, SiteContent> = {
       quickFocus: ['خطة تمرين مخصصة', 'تغذية على مقاس يومك', 'متابعة وتوجيه مستمر'],
     },
     experience: {
-      eyebrow: 'تجربة الأونلاين كوتشينج',
-      headline: 'متابعة حقيقية. مش مجرد ملف جاهز.',
+      eyebrow: 'خطة معمولة ليك إنت',
+      headline: 'مش مجرد جدول تمرين ونظام أكل.',
       intro:
-        'الأونلاين كوتشينج مع أحمد هو شغل مستمر مبني حواليك أنت. خطتك بتتطور مع تطور قوتك وجدولك وجسمك، وبتتواصل مع الكوتش بشكل مباشر مش مع قوالب مكررة.',
+        'معظم الناس بتقف في مكانها لأنها بتتمرن من غير خطة واضحة، وبتخمن أكلها، ومفيش حد بيتابع تطورها. الأونلاين كوتشينج مع أحمد بيحل التلاتة.',
       illustrativeNote:
-        'نموذج توضيحي لطريقة العمل — الخدمة تتم عن بُعد من خلال خطط مخصصة وتواصل مباشر عبر واتساب (بدون تطبيق منفصل).',
-      tabs: {
-        training: {
-          label: 'نظام التمرين',
-          title: 'برنامج تدريب مخصص ليك',
-          description:
-            'مصمم حسب مستواك الحالي، الأدوات المتاحة ليك سواء في الجيم أو البيت، وعدد أيامك المناسبة.',
-          rows: [
-            {
-              label: 'التقسيم والحجم التدريبي',
-              detail: 'مبني على قدرتك على الاستشفاء وهدفك',
-              note: 'يتعدل باستمرار',
-            },
-            {
-              label: 'اختيار التمارين',
-              detail: 'مناسب لطبيعة جسمك والأجهزة المتاحة',
-              note: 'مع توجيه للأداء الصحيح',
-            },
-            {
-              label: 'التطور في الأداء',
-              detail: 'تركيز واضح عشان كل تمرينة يكون ليها قيمة',
-              note: 'متابعة مستمرة',
-            },
+        'نموذج توضيحي لنظام الشغل — الخدمة بتتم عن بُعد عبر خطط مخصصة وتواصل مباشر على واتساب ومكالمات توجيه (بدون تطبيق منفصل).',
+      steps: [
+        {
+          id: 'training',
+          num: '٠١',
+          title: 'برنامج تمرين على مقاس يومك',
+          problem: 'التمرين العشوائي بيضيع وقتك ومجهودك من غير نتيجة واضحة.',
+          solution:
+            'كل تمرينة متفصلة على مستواك، وقتك، استشفائك، والأجهزة المتاحة سواء في الجيم أو البيت.',
+          previewTitle: 'هيكل التمرين الأسبوعي',
+          previewBadge: 'نموذج التمرين',
+          previewRows: [
+            { label: 'التقسيم والحجم', detail: 'مناسب لأيامك وقدرتك على الاستشفاء', status: 'مخصص' },
+            { label: 'اختيار التمارين', detail: 'متفصل على طبيعة جسمك وأجهزتك', status: 'توجيه أداء' },
+            { label: 'التدرج الأسبوعي', detail: 'أهداف واضحة في كل تمرينة عشان تتقدم', status: 'متابع' },
           ],
         },
-        nutrition: {
-          label: 'نظام التغذية',
-          title: 'خطة تغذية مرنة وعملية',
-          description:
-            'أكل واقعي تقدر تكمل عليه، مبني على الأكلات اللي بتحبها ومناسب لروتين شغلك ويومك.',
-          rows: [
-            {
-              label: 'توزيع يومي واضح',
-              detail: 'سعرات وماكروز محسوبة على مقاس هدفك',
-              note: 'بدون حرمان أو دايت قاسي',
-            },
-            {
-              label: 'مرونة في الوجبات',
-              detail: 'اختيارات عملية تناسب الشغل والبيت',
-              note: 'تتحدث مع تقدمك',
-            },
-            {
-              label: 'عادات الاستمرارية',
-              detail: 'تنظيم المياه والنوم وروتين اليوم',
-              note: 'بدعم ومتابعة مباشرة',
-            },
+        {
+          id: 'nutrition',
+          num: '٠٢',
+          title: 'تغذية واقعية تقدر تكمل عليها',
+          problem: 'الدايت القاسي بيفشل أول ما يومك أو شغلك يتزحم.',
+          solution:
+            'خطة أكل مبنية على الأكل اللي بتحبه، مواعيد شغلك، وهدفك — عشان تقدر تكمل من غير حرمان.',
+          previewTitle: 'نظام التغذية المرن',
+          previewBadge: 'نموذج التغذية',
+          previewRows: [
+            { label: 'السعرات والماكروز', detail: 'محسوبة بدقة على هدفك بدون تعقيد', status: 'متوازن' },
+            { label: 'بدائل وجبات عملية', detail: 'اختيارات تناسب الشغل وأكل البيت', status: 'مرن' },
+            { label: 'عادات الاستشفاء', detail: 'تنظيم المياه والنوم والطاقة اليومية', status: 'مدعوم' },
           ],
         },
-        checkin: {
-          label: 'المتابعة والتواصل',
-          title: 'مراجعات وتعديلات أول بأول',
-          description:
-            'مش بتتساب لوحدك بعد أول أسبوع. مستواك بيتابع وخطتك بتتعدل بشكل مباشر مع كوتش أحمد.',
-          messages: [
-            {
-              role: 'process',
-              label: 'مراجعة التقدم',
-              text: 'بتشارك صور التقدم، ملاحظات التمرين، مستوي طاقتك، وأي تغيير في جدولك مباشرة مع أحمد.',
-            },
-            {
-              role: 'coach',
-              label: 'توجيه الكوتش',
-              text: 'بتاخد ملاحظات عملية وتوجيه واضح للأداء مع تعديلات تخليك مكمل في التطور بدون ثبات.',
-            },
-            {
-              role: 'process',
-              label: 'تواصل مباشر',
-              text: 'تواصل مباشر على واتساب ومكالمات توجيه وقت الحاجة عشان تفضل ماشي في الطريق الصح.',
-            },
+        {
+          id: 'checkin',
+          num: '٠٣',
+          title: 'مراجعات وتعديلات مستمرة',
+          problem: 'الجداول المنسوخة بتوقف نتيجتها أول ما جسمك يتأقلم.',
+          solution:
+            'من خلال المتابعة الدورية، خطتك في التمرين والأكل بتتعدل أول بأول قبل ما تدخل في ثبات.',
+          previewTitle: 'دورة المتابعة والتعديل',
+          previewBadge: 'تقييم التقدم',
+          previewRows: [
+            { label: 'مراجعة الصور والأوزان', detail: 'متابعة التطور في الشكل والأداء', status: 'مستمر' },
+            { label: 'كسر الثبات', detail: 'تعديل التمرين أو السعرات في الوقت الصح', status: 'متطور' },
+            { label: 'وضوح الخطوة الجاية', detail: 'دايماً عارف إيه اتعدل وليه', status: 'واضح' },
           ],
         },
-      },
-      pillarsTitle: 'كل اللي بتحصل عليه داخل الأونلاين كوتشينج',
-      pillars: [
         {
-          num: '01',
-          title: 'برنامج تدريب مخصص',
-          detail: 'تمارين مرتبة خصيصاً لمستواك وهدفك والمعدات المتاحة عندك.',
-        },
-        {
-          num: '02',
-          title: 'خطة تغذية مناسبة ليك',
-          detail: 'نظام عملي يناسب أكلك اليومي وروتينك بدون أنظمة قاسية.',
-        },
-        {
-          num: '03',
-          title: 'متابعة مستمرة للتقدم',
-          detail: 'شكل جسمك وأدائك في التمرين والتزامك تحت المتابعة دايماً.',
-        },
-        {
-          num: '04',
-          title: 'مراجعات دورية منتظمة',
-          detail: 'تقييم منظم يحافظ على حماسك ويكشف أي نقطة محتاجة تعديل بدري.',
-        },
-        {
-          num: '05',
-          title: 'تعديل التمرين والتغذية',
-          detail: 'مع تطور جسمك واستجابته، الخطة بتتعدل عشان تضمن استمرارية النتيجة.',
-        },
-        {
-          num: '06',
-          title: 'تواصل مباشر على واتساب',
-          detail: 'بتتكلم مع أحمد بشكل مباشر لأي استفسار أو دعم يومي في التمرين والأكل.',
-        },
-        {
-          num: '07',
-          title: 'مكالمات كوتشينج',
-          detail: 'مكالمات مباشرة لما تحتاج وضوح أكبر أو تخطيط أو دفعة للاستمرارية.',
-        },
-        {
-          num: '08',
-          title: 'التزام وتوجيه مستمر',
-          detail: 'نظام واضح ومتابعة صادقة تساعدك تلتزم وتوصل لهدفك على المدى الطويل.',
+          id: 'support',
+          num: '٠٤',
+          title: 'واتساب مباشر ومكالمات كوتشينج',
+          problem: 'غياب المتابعة بيخلي الالتزام صعب وقت ما الحماس يقل.',
+          solution:
+            'بتكلم كوتش أحمد مباشرة على واتساب، وفي مكالمات كوتشينج وقت ما تحتاج توضيح أو دفعة حقيقية.',
+          previewTitle: 'تواصل مباشر مع الكوتش',
+          previewBadge: 'واتساب ومكالمات',
+          previewRows: [
+            { label: 'واتساب مباشر', detail: 'ردود على استفساراتك ودعم يومي', status: 'شخصي' },
+            { label: 'مكالمات كوتشينج', detail: 'كلام مباشر للتخطيط وتصحيح المسار', status: 'متاح' },
+            { label: 'الالتزام الحقيقي', detail: 'كوتش حقيقي متابعك خطوة بخطوة', status: 'ثابت' },
+          ],
         },
       ],
-      cta: 'اسأل عن التفاصيل على واتساب',
+      cta: 'ابدأ معايا',
     },
     transformations: {
       eyebrow: 'نتائج حقيقية للمتدربين',
-      headline: 'تحولات اتبنت بالالتزام والاستمرارية.',
+      headline: 'متابعة حقيقية. وفرق تشوفه.',
       intro:
-        'صور حقيقية قبل وبعد من أرشيف المتدربين مع كوتش أحمد ياسر. اسحب المؤشر لمقارنة النتيجة بنفسك.',
+        'نتائج حقيقية قبل وبعد من أرشيف المتدربين مع كوتش أحمد ياسر — معروضة جنباً إلى جنب بوضوح ومن غير أي تعديل.',
       beforeLabel: 'قبل',
       afterLabel: 'بعد',
-      dragHint: 'اسحب أو استخدم الأسهم للمقارنة',
-      frontView: 'أمامي / رئيسي',
+      frontView: 'أمامي',
       backView: 'من الخلف',
-      viewOriginal: 'عرض الصورة كاملة',
+      viewOriginal: 'عرض الصورة الأصلية',
       closeModal: 'إغلاق المعاينة',
       sourceNote:
-        'الأرقام والمدد المعروضة هنا هي فقط المذكورة بوضوح على الصور الأصلية المرفقة من الكوتش، بدون أي تعديل أو مبالغة.',
-      ctaHeading: 'جاهز تبدأ رحلتك وتصنع نتيجتك؟',
+        'الأرقام والمدد المذكورة هنا هي فقط المكتوبة على الصور الأصلية المرفقة من الكوتش بدون أي مبالغة.',
+      ctaHeading: 'جاهز تبدأ تغييرك وتوصل لنتيجتك؟',
       cta: 'ابدأ رحلتك على واتساب',
     },
     about: {
       eyebrow: 'تعرف على الكوتش',
       headline: '٤ سنوات خبرة عملية في التدريب.',
-      lead: 'أنا أحمد ياسر — أونلاين فتنس كوتش بركز على النظام الواضح، العادات اللي تقدر تكمل عليها، والاهتمام الشخصي الحقيقي.',
+      lead: 'أنا أحمد ياسر — أونلاين فتنس كوتش بركز على النظام الواضح، العادات اللي تعيش معاك، والمتابعة الشخصية الحقيقية.',
       paragraphs: [
-        'خلال الأربع سنين اللي فاتوا في مجال الفتنس والتدريب، شوفت حقيقة واحدة بتتكرر دايماً: النتائج الحقيقية مش بتيجي من الأنظمة القاسية أو الجداول المنسوخة. بتيجي من خطة متفصلة على حياتك الفعلية، ومعاها متابعة وتوجيه مستمر.',
-        'سواء كنت مبتدئ لسه داخل الجيم أو عندك خبرة ومحتاج تكسر ثبات مستواك، بتشتغل معايا بشكل مباشر. بنظبط التمرين والتغذية والاستمرارية عشان دايماً تبقى عارف خطوتك الجاية إيه وليه.',
+        'خلال الأربع سنين اللي فاتوا في التدريب، شوفت إن النتيجة اللي بتكمل مش بتيجي من تمرين عشوائي ولا دايت قاسي. بتيجي من خطة متفصلة على حياتك، ومعاها حد فاهم بيتابعك ويعدل معاك.',
+        'سواء لسه بتبدأ أو عندك خبرة وعايز تكسر ثباتك، بتشتغل معايا مباشرة. بنظبط التمرين والأكل والالتزام عشان كل أسبوع يقربك من هدفك.',
       ],
       facts: [
-        { value: '٤ سنوات', label: 'خبرة في مجال اللياقة والتدريب' },
-        { value: '1-ON-1', label: 'متابعة شخصية عن بُعد' },
-        { value: 'أونلاين', label: 'تدرب مع أحمد من أي مكان' },
+        { value: '٤ سنوات', label: 'خبرة في التدريب' },
+        { value: '1-ON-1', label: 'متابعة شخصية مباشرة' },
+        { value: 'أونلاين', label: 'من أي مكان' },
       ],
       primaryPhotoAlt: 'صورة لكوتش أحمد ياسر داخل الجيم',
       secondaryPhotoAlt: 'صورة خلفية بالأبيض والأسود لكوتش أحمد ياسر',
-      cta: 'تواصل مع أحمد مباشرة',
+      cta: 'ابعت لأحمد على واتساب',
     },
     process: {
       eyebrow: 'إزاي بنبدأ؟',
-      headline: '٤ خطوات واضحة لبداية رحلتك.',
+      headline: '٤ خطوات واضحة من أول رسالة لحد النتيجة.',
       steps: [
         {
           num: '01',
           title: 'تواصل',
-          description: 'كلم أحمد مباشرة على واتساب وقوله إنك مهتم بالأونلاين كوتشينج وحابب تعرف التفاصيل.',
+          description: 'ابعت رسالة مباشرة على واتساب وابدأ الكلام مع كوتش أحمد.',
         },
         {
           num: '02',
           title: 'تقييم',
-          description: 'بنناقش هدفك، مستواك الحالي، روتين يومك، واحتياجاتك الشخصية عشان نبدأ صح من الواقع.',
+          description: 'بنناقش هدفك، مستواك، مواعيد يومك، وأسلوب حياتك عشان نبدأ من الواقع.',
         },
         {
           num: '03',
           title: 'تخصيص',
-          description: 'بتستلم خطة تدريب وتغذية مبنية خصيصاً حوالين ظروفك وأدواتك وأسلوب حياتك.',
+          description: 'بتستلم برنامج تمرين وتغذية مصمم مخصوص ليك ولأدواتك.',
         },
         {
           num: '04',
           title: 'تطور',
-          description: 'بتمشي على الخطة مع متابعة مستمرة، تواصل مباشر، وتعديلات أول بأول عشان توصل لأفضل نتيجة.',
+          description: 'بتمشي على الخطة مع متابعة مستمرة، واتساب مباشر، وتعديلات أول بأول.',
         },
       ],
       cta: 'ابدأ الخطوة الأولى على واتساب',
     },
     statement: {
-      eyebrow: 'العقلية والانضباط',
-      headline: 'كن أنت معيارك الحقيقي.',
-      subcopy: 'مجهود موجه. نظام واضح. وتوجيه حقيقي يبدأ من مكانك الحالي وياخدك لقدام.',
-      bgAlt: 'كوتش أحمد ياسر أمام جدار داكن في الجيم تحت إضاءة زرقاء خفيفة',
+      eyebrow: 'العقلية والاستمرارية',
+      headline: 'هنا بداية تغييرك.',
+      subcopy: 'لما الخطة تناسب حياتك والكوتش متابعك بجد، الاستمرارية بتبقى أسهل بكتير.',
+      bgAlt: 'كوتش أحمد ياسر أمام جدار الجيم الداكن بإضاءة زرقاء خفيفة',
     },
     faq: {
       eyebrow: 'الأسئلة الشائعة',
-      headline: 'كل اللي محتاج تعرفه قبل ما تبدأ.',
+      headline: 'إجابات واضحة قبل ما تبدأ.',
       items: [
         {
           q: 'الأونلاين كوتشينج بيتم إزاي؟',
-          a: 'أول ما تتواصل مع أحمد على واتساب بتناقشوا هدفك وروتين يومك ومستواك الحالي. بعدها بتستلم خطة تمرين وتغذية مخصصة ليك، ومعاها متابعة مستمرة وتعديلات وتواصل مباشر.',
+          a: 'أول ما تبعت لأحمد على واتساب بتناقشوا هدفك ويومك ومستواك. بعدها بتستلم خطة تمرين وتغذية مخصصة ليك، ومعاها متابعة مستمرة وتعديلات وتواصل مباشر.',
         },
         {
           q: 'هل المبتدئين يقدروا يشتركوا؟',
-          a: 'أكيد. الخطة بتتفصل على نقطة بدايتك. لو لسه جديد في التمرين أو الأكل الصحي، البرنامج بيتبني عشان يأسسك صح ويعلمك الأداء السليم والعادات الثابتة خطوة بخطوة.',
+          a: 'أكيد. كل حاجة بتتفصل على نقطة بدايتك، سواء في تعلم الأداء الصح أو بناء عادات أكل وتمرين ثابتة خطوة بخطوة.',
         },
         {
-          q: 'إزاي التمرين والتغذية بيتخصصوا ليا؟',
-          a: 'كل خطة بتتبني حسب هدفك، خبرتك في التمرين، المعدات المتاحة، جدول يومك، والأكلات اللي بتفضلها — مش جدول جاهز بيتوزع على الكل.',
+          q: 'التمرين والأكل بيتخصصوا إزاي؟',
+          a: 'كل خطة بتتبني على هدفك، خبرتك، الأجهزة المتاحة عندك، جدول يومك، والأكلات اللي بتفضلها — مش قالب جاهز.',
         },
         {
-          q: 'المتابعة وقياس التقدم بيتموا إزاي؟',
-          a: 'التقدم بيتابع بشكل مستمر من خلال المراجعات الدورية، تطوراتك في التمرين، ومراجعة الصور والملاحظات عشان يتم التعديل في الوقت الصح.',
+          q: 'المتابعة بتتم إزاي؟',
+          a: 'مستواك بيتابع من خلال المراجعات الدورية وتطورك في التمرين، عشان الخطة تتعدل أول ما جسمك يتغير.',
         },
         {
-          q: 'التواصل بيكون إزاي؟',
-          a: 'بتتواصل مباشرة مع كوتش أحمد عبر واتساب، ومعاها مكالمات توجيه وقت الحاجة عشان تفضل ماشي بوضوح والتزام.',
+          q: 'التواصل مع الكوتش بيكون إزاي؟',
+          a: 'بتتواصل مباشرة مع كوتش أحمد على واتساب، ومعاها مكالمات كوتشينج وقت الحاجة.',
         },
         {
-          q: 'إزاي أبدأ الاشتراك؟',
-          a: 'اضغط على أي زر واتساب في الموقع وابعت رسالة مباشرة لأحمد عشان تبدأوا الكلام فوراً.',
+          q: 'إزاي أبدأ؟',
+          a: 'اضغط على أي زر واتساب في الموقع وابعت لأحمد رسالة مباشرة.',
         },
         {
-          q: 'الأسعار والتفاصيل إيه؟',
-          a: 'تفاصيل الباقات والأسعار بتتشارك مباشرة على واتساب بعد ما نفهم هدفك ونوع المتابعة اللي محتاجها.',
+          q: 'الأسعار إيه؟',
+          a: 'تفاصيل الاشتراك والأسعار بتتوضح مباشرة على واتساب بعد ما نفهم هدفك.',
         },
       ],
       bottomNote: 'عندك سؤال تاني قبل ما تبدأ؟',
       bottomCta: 'ابعت لأحمد على واتساب',
     },
     finalCta: {
-      eyebrow: 'ابدأ الآن',
-      headline: 'مستواك الجاي يبدأ من هنا.',
-      subcopy: 'تدريب أونلاين مخصص، تغذية عملية، ودعم مباشر مستمر — والبداية رسالة واحدة على واتساب.',
-      cta: 'ابدأ التدريب على واتساب',
+      eyebrow: 'هنا بداية تغييرك',
+      headline: 'جاهز تتمرن بخطة حقيقية؟',
+      subcopy: 'تمرين مخصص، تغذية عملية، ومتابعة مباشرة — والبداية رسالة واحدة على واتساب.',
+      cta: 'ابدأ معايا',
       phoneHint: 'واتساب مباشر',
     },
     footer: {
